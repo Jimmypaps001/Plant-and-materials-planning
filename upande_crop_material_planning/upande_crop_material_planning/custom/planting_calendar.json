@@ -1,0 +1,39 @@
+{
+ "custom_fields": [],
+ "custom_perms": [],
+ "doctype": "Planting Calendar",
+ "links": [
+  {
+   "custom": 1,
+   "doctype": "DocType Link",
+   "group": "Plan",
+   "hidden": 0,
+   "is_child_table": 1,
+   "link_doctype": "Summer Flower Plan Block",
+   "link_fieldname": "existing_planting",
+   "name": "lnk-2be2de9654cd",
+   "parent": "Planting Calendar",
+   "parent_doctype": "Summer Flower Production Plan",
+   "parentfield": "links",
+   "parenttype": "DocType",
+   "table_fieldname": "plan_blocks"
+  },
+  {
+   "custom": 1,
+   "doctype": "DocType Link",
+   "group": "Plan",
+   "hidden": 0,
+   "is_child_table": 1,
+   "link_doctype": "Summer Flower Season Planting",
+   "link_fieldname": "planting",
+   "name": "lnk-9bd34e159874",
+   "parent": "Planting Calendar",
+   "parent_doctype": "Summer Flower Season Plan",
+   "parentfield": "links",
+   "parenttype": "DocType",
+   "table_fieldname": "rows"
+  }
+ ],
+ "property_setters": [],
+ "sync_on_migrate": 1
+}

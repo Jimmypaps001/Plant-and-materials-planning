@@ -249,25 +249,6 @@
    "parentfield": "links",
    "parenttype": "DocType",
    "table_fieldname": null
-  },
-  {
-   "creation": "2026-11-03 00:00:00.000000",
-   "custom": 0,
-   "docstatus": 0,
-   "group": "Raise",
-   "hidden": 0,
-   "idx": 4,
-   "is_child_table": 0,
-   "link_doctype": "Summer Flower Propagation Plan",
-   "link_fieldname": "market_demand",
-   "modified": "2026-11-03 00:00:00.000000",
-   "modified_by": "Administrator",
-   "owner": "Administrator",
-   "parent": "Summer Flower Market Demand",
-   "parent_doctype": null,
-   "parentfield": "links",
-   "parenttype": "DocType",
-   "table_fieldname": null
   }
  ],
  "modified": "2026-10-28 20:30:00.000000",

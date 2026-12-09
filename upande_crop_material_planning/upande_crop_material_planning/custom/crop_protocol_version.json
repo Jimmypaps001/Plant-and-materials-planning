@@ -1,0 +1,35 @@
+{
+ "custom_fields": [],
+ "custom_perms": [],
+ "doctype": "Crop Protocol Version",
+ "links": [
+  {
+   "custom": 1,
+   "doctype": "DocType Link",
+   "group": "Buy",
+   "hidden": 0,
+   "is_child_table": 0,
+   "link_doctype": "Summer Flower Procurement Plan",
+   "link_fieldname": "protocol",
+   "name": "lnk-91007fde23f1",
+   "parent": "Crop Protocol Version",
+   "parentfield": "links",
+   "parenttype": "DocType"
+  },
+  {
+   "custom": 1,
+   "doctype": "DocType Link",
+   "group": "Plan",
+   "hidden": 0,
+   "is_child_table": 0,
+   "link_doctype": "Summer Flower Production Plan",
+   "link_fieldname": "protocol",
+   "name": "lnk-4d0764fcb9fe",
+   "parent": "Crop Protocol Version",
+   "parentfield": "links",
+   "parenttype": "DocType"
+  }
+ ],
+ "property_setters": [],
+ "sync_on_migrate": 1
+}

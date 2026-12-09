@@ -1,0 +1,22 @@
+{
+ "custom_fields": [],
+ "custom_perms": [],
+ "doctype": "Summer Flower Motherstock Plan",
+ "links": [
+  {
+   "custom": 1,
+   "doctype": "DocType Link",
+   "group": "Buy",
+   "hidden": 0,
+   "is_child_table": 0,
+   "link_doctype": "Summer Flower Procurement Plan",
+   "link_fieldname": "motherstock_plan",
+   "name": "lnk-39fbb736add7",
+   "parent": "Summer Flower Motherstock Plan",
+   "parentfield": "links",
+   "parenttype": "DocType"
+  }
+ ],
+ "property_setters": [],
+ "sync_on_migrate": 1
+}

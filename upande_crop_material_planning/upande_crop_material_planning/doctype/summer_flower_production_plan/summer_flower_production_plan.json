@@ -163,11 +163,11 @@
    "label": "Overview"
   },
   {
+   "collapsible": 1,
+   "collapsible_depends_on": "eval:doc.__islocal",
    "fieldname": "identification_section",
    "fieldtype": "Section Break",
-   "label": "Plan",
-   "collapsible": 1,
-   "collapsible_depends_on": "eval:doc.__islocal"
+   "label": "Plan"
   },
   {
    "default": "SFPP-.YYYY.-.#####",
@@ -246,10 +246,10 @@
    "read_only": 1
   },
   {
+   "collapsible": 1,
    "fieldname": "protocol_section",
    "fieldtype": "Section Break",
-   "label": "Protocol",
-   "collapsible": 1
+   "label": "Protocol"
   },
   {
    "fieldname": "crop_protocol",
@@ -386,12 +386,12 @@
    "label": "Supply"
   },
   {
+   "allow_on_submit": 0,
+   "default": "In two halves",
    "fieldname": "supply_mode",
    "fieldtype": "Select",
    "label": "Buying",
-   "options": "In two halves\nOnce for the year",
-   "default": "In two halves",
-   "allow_on_submit": 0
+   "options": "In two halves\nOnce for the year"
   },
   {
    "fieldname": "supply_confirmed",
@@ -475,10 +475,10 @@
    "options": "Summer Flower Plan Delivery"
   },
   {
+   "collapsible": 1,
    "fieldname": "supply_notes_section",
    "fieldtype": "Section Break",
-   "label": "Notes",
-   "collapsible": 1
+   "label": "Notes"
   },
   {
    "fieldname": "supply_note",
@@ -572,10 +572,10 @@
    "label": "Figures"
   },
   {
+   "collapsible": 1,
    "fieldname": "outcome_section",
    "fieldtype": "Section Break",
-   "label": "Does it meet the demand?",
-   "collapsible": 1
+   "label": "Does it meet the demand?"
   },
   {
    "fieldname": "total_demand_stems",
@@ -618,10 +618,10 @@
    "read_only": 1
   },
   {
+   "collapsible": 1,
    "fieldname": "planting_totals_section",
    "fieldtype": "Section Break",
-   "label": "What to plant",
-   "collapsible": 1
+   "label": "What to plant"
   },
   {
    "fieldname": "new_plants_required",
@@ -670,10 +670,10 @@
    "read_only": 1
   },
   {
+   "collapsible": 1,
    "fieldname": "tc_section",
    "fieldtype": "Section Break",
-   "label": "What to order",
-   "collapsible": 1
+   "label": "What to order"
   },
   {
    "bold": 1,
@@ -699,10 +699,10 @@
    "read_only": 1
   },
   {
+   "collapsible": 1,
    "fieldname": "tc_choice_section",
    "fieldtype": "Section Break",
-   "label": "Confirmed TC Choice",
-   "collapsible": 1
+   "label": "Confirmed TC Choice"
   },
   {
    "default": "0",
@@ -772,10 +772,10 @@
    "read_only": 1
   },
   {
+   "collapsible": 1,
    "fieldname": "budget_link_section",
    "fieldtype": "Section Break",
-   "label": "Budget",
-   "collapsible": 1
+   "label": "Budget"
   },
   {
    "fieldname": "budget",
@@ -1072,82 +1072,6 @@
    "idx": 4,
    "is_child_table": 0,
    "link_doctype": "Summer Flower Season Plan",
-   "link_fieldname": "production_plan",
-   "modified": "2026-11-03 00:00:00.000000",
-   "modified_by": "Administrator",
-   "owner": "Administrator",
-   "parent": "Summer Flower Production Plan",
-   "parent_doctype": null,
-   "parentfield": "links",
-   "parenttype": "DocType",
-   "table_fieldname": null
-  },
-  {
-   "creation": "2026-11-03 00:00:00.000000",
-   "custom": 0,
-   "docstatus": 0,
-   "group": "Raise",
-   "hidden": 0,
-   "idx": 5,
-   "is_child_table": 0,
-   "link_doctype": "Summer Flower Motherstock Batch",
-   "link_fieldname": "production_plan",
-   "modified": "2026-11-03 00:00:00.000000",
-   "modified_by": "Administrator",
-   "owner": "Administrator",
-   "parent": "Summer Flower Production Plan",
-   "parent_doctype": null,
-   "parentfield": "links",
-   "parenttype": "DocType",
-   "table_fieldname": null
-  },
-  {
-   "creation": "2026-11-03 00:00:00.000000",
-   "custom": 0,
-   "docstatus": 0,
-   "group": "Raise",
-   "hidden": 0,
-   "idx": 6,
-   "is_child_table": 0,
-   "link_doctype": "Summer Flower Motherstock Plan",
-   "link_fieldname": "production_plan",
-   "modified": "2026-11-03 00:00:00.000000",
-   "modified_by": "Administrator",
-   "owner": "Administrator",
-   "parent": "Summer Flower Production Plan",
-   "parent_doctype": null,
-   "parentfield": "links",
-   "parenttype": "DocType",
-   "table_fieldname": null
-  },
-  {
-   "creation": "2026-11-03 00:00:00.000000",
-   "custom": 0,
-   "docstatus": 0,
-   "group": "Raise",
-   "hidden": 0,
-   "idx": 7,
-   "is_child_table": 0,
-   "link_doctype": "Summer Flower Propagation Plan",
-   "link_fieldname": "production_plan",
-   "modified": "2026-11-03 00:00:00.000000",
-   "modified_by": "Administrator",
-   "owner": "Administrator",
-   "parent": "Summer Flower Production Plan",
-   "parent_doctype": null,
-   "parentfield": "links",
-   "parenttype": "DocType",
-   "table_fieldname": null
-  },
-  {
-   "creation": "2026-11-03 00:00:00.000000",
-   "custom": 0,
-   "docstatus": 0,
-   "group": "Raise",
-   "hidden": 0,
-   "idx": 8,
-   "is_child_table": 0,
-   "link_doctype": "Trough Setting",
    "link_fieldname": "production_plan",
    "modified": "2026-11-03 00:00:00.000000",
    "modified_by": "Administrator",
