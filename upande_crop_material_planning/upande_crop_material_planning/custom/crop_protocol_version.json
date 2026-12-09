@@ -14,7 +14,7 @@
    "name": "lnk-91007fde23f1",
    "parent": "Crop Protocol Version",
    "parentfield": "links",
-   "parenttype": "DocType"
+   "parenttype": "Customize Form"
   },
   {
    "custom": 1,
@@ -27,7 +27,7 @@
    "name": "lnk-4d0764fcb9fe",
    "parent": "Crop Protocol Version",
    "parentfield": "links",
-   "parenttype": "DocType"
+   "parenttype": "Customize Form"
   }
  ],
  "property_setters": [],

@@ -15,7 +15,7 @@
    "parent": "Planting Calendar",
    "parent_doctype": "Summer Flower Production Plan",
    "parentfield": "links",
-   "parenttype": "DocType",
+   "parenttype": "Customize Form",
    "table_fieldname": "plan_blocks"
   },
   {
@@ -30,7 +30,7 @@
    "parent": "Planting Calendar",
    "parent_doctype": "Summer Flower Season Plan",
    "parentfield": "links",
-   "parenttype": "DocType",
+   "parenttype": "Customize Form",
    "table_fieldname": "rows"
   }
  ],

@@ -16,7 +16,7 @@
    "parent": "Block",
    "parent_doctype": null,
    "parentfield": "links",
-   "parenttype": "DocType",
+   "parenttype": "Customize Form",
    "table_fieldname": null
   },
   {
@@ -32,7 +32,7 @@
    "parent": "Block",
    "parent_doctype": "Summer Flower Production Plan",
    "parentfield": "links",
-   "parenttype": "DocType",
+   "parenttype": "Customize Form",
    "table_fieldname": "plan_blocks"
   },
   {
@@ -48,7 +48,7 @@
    "parent": "Block",
    "parent_doctype": "Summer Flower Season Plan",
    "parentfield": "links",
-   "parenttype": "DocType",
+   "parenttype": "Customize Form",
    "table_fieldname": "rows"
   }
  ],
