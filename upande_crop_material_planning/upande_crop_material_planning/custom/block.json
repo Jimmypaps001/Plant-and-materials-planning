@@ -1,0 +1,57 @@
+{
+ "custom_fields": [],
+ "custom_perms": [],
+ "doctype": "Block",
+ "links": [
+  {
+   "custom": 1,
+   "docstatus": 0,
+   "doctype": "DocType Link",
+   "group": "Grow",
+   "hidden": 0,
+   "is_child_table": 0,
+   "link_doctype": "Block Production Budget",
+   "link_fieldname": "block",
+   "name": "lnk-76be523e4e80",
+   "parent": "Block",
+   "parent_doctype": null,
+   "parentfield": "links",
+   "parenttype": "DocType",
+   "table_fieldname": null
+  },
+  {
+   "custom": 1,
+   "docstatus": 0,
+   "doctype": "DocType Link",
+   "group": "Plan",
+   "hidden": 0,
+   "is_child_table": 1,
+   "link_doctype": "Summer Flower Plan Block",
+   "link_fieldname": "block",
+   "name": "lnk-303c13b1e5ad",
+   "parent": "Block",
+   "parent_doctype": "Summer Flower Production Plan",
+   "parentfield": "links",
+   "parenttype": "DocType",
+   "table_fieldname": "plan_blocks"
+  },
+  {
+   "custom": 1,
+   "docstatus": 0,
+   "doctype": "DocType Link",
+   "group": "Plan",
+   "hidden": 0,
+   "is_child_table": 1,
+   "link_doctype": "Summer Flower Season Planting",
+   "link_fieldname": "block",
+   "name": "lnk-d0c9609d8cd6",
+   "parent": "Block",
+   "parent_doctype": "Summer Flower Season Plan",
+   "parentfield": "links",
+   "parenttype": "DocType",
+   "table_fieldname": "rows"
+  }
+ ],
+ "property_setters": [],
+ "sync_on_migrate": 1
+}
