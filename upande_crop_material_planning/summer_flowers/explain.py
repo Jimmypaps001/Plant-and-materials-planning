@@ -1,14 +1,5 @@
 # Copyright (c) 2026, James Kiruga and contributors
-# For license information, please see license.txt
-"""Provenance for every derived number on the planning dashboard.
-
-Each metric declares where it comes from: the formula, the inputs with the field
-and record they were read from, the arithmetic, and any caveat that changes how it
-should be read. Values are pulled live, so an explanation can never drift from the
-figure it explains.
-
-The point is that a planner can challenge a number without reading the code.
-"""
+"""Provenance for every derived number on the planning dashboard."""
 
 from upande_crop_material_planning.summer_flowers import shared as _shared
 import frappe
@@ -29,8 +20,6 @@ def _step(label, value, source=None, unit=None):
 	return {"label": label, "value": value, "source": source, "unit": unit}
 
 
-# ---------------------------------------------------------------------------
-# Protocol metrics
 # ---------------------------------------------------------------------------
 
 def _protocol(version):
@@ -345,8 +334,6 @@ def _m_o2h(v):
 
 
 # ---------------------------------------------------------------------------
-# Plan metrics
-# ---------------------------------------------------------------------------
 
 PLAN_METRICS = {}
 
@@ -413,12 +400,16 @@ def _p_plants(p, v):
 	return {
 		"label": _("Plants required"),
 		"value": sum((b.plants or 0) for b in rows), "unit": _("plants"),
-		"formula": _("proposed plantings × plants per bed"),
+		"formula": _("area planted × planting density"),
 		"steps": [
 			_step(_("Plantings proposed"), len(rows),
 			      _("one per week that was short of demand")),
-			_step(_("Beds"), p.new_beds_required),
-			_step(_("Plants per bed"), v.plants_per_bed, _("from {0}").format(v.name)),
+			_step(_("Area planted (m²)"),
+			      round(sum(flt(b.net_area_ha) for b in rows) * 10000, 1),
+			      _("each rounded up to whole {0} m² planting areas").format(
+				      flt(v.min_planting_area_sqm) or 1)),
+			_step(_("Planting density (per m²)"), flt(v.plants_per_sqm_net),
+			      _("from {0}").format(v.name)),
 			_step(_("Total plants"), p.new_plants_required),
 			_step(_("Cuttings to stick"), v.cuttings_for_plants(p.new_plants_required or 0),
 			      _("× {0} losses, then {1}% reject").format(

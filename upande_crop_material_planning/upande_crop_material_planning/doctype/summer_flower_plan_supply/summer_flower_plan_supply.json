@@ -1,0 +1,112 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "creation": "2026-11-06 09:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "supplier",
+  "share_pct",
+  "lead_weeks",
+  "cycle_count",
+  "cb_supply",
+  "cycle_no",
+  "weeks_after",
+  "cycle_share_pct",
+  "lands_iso",
+  "units_typed",
+  "units",
+  "plants"
+ ],
+ "fields": [
+  {
+   "fieldname": "supplier",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Supplier",
+   "options": "Supplier",
+   "reqd": 1,
+   "columns": 3
+  },
+  {
+   "fieldname": "share_pct",
+   "fieldtype": "Percent",
+   "in_list_view": 1,
+   "label": "Share Of The Season",
+   "read_only": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "lead_weeks",
+   "fieldtype": "Int",
+   "label": "Lead Weeks"
+  },
+  {
+   "fieldname": "cycle_count",
+   "fieldtype": "Int",
+   "label": "A Delivery Every (Weeks)"
+  },
+  {
+   "fieldname": "cb_supply",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "cycle_no",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Cycle",
+   "columns": 1
+  },
+  {
+   "fieldname": "weeks_after",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Weeks After It Arrives",
+   "columns": 1
+  },
+  {
+   "fieldname": "cycle_share_pct",
+   "fieldtype": "Percent",
+   "in_list_view": 1,
+   "label": "Share Of The Order",
+   "columns": 1
+  },
+  {
+   "fieldname": "lands_iso",
+   "fieldtype": "Data",
+   "label": "Lands In Week",
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "units_typed",
+   "fieldtype": "Int",
+   "label": "Units Agreed On This Cycle"
+  },
+  {
+   "fieldname": "units",
+   "fieldtype": "Int",
+   "label": "Units",
+   "read_only": 1
+  },
+  {
+   "fieldname": "plants",
+   "fieldtype": "Int",
+   "label": "Plants",
+   "read_only": 1
+  }
+ ],
+ "istable": 1,
+ "links": [],
+ "modified": "2026-11-06 09:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Upande Crop Material Planning",
+ "name": "Summer Flower Plan Supply",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "idx",
+ "sort_order": "ASC",
+ "states": []
+}

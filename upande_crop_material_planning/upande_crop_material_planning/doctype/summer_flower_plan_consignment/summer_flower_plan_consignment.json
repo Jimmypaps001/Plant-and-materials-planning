@@ -1,0 +1,107 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "creation": "2026-11-06 13:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "supplier",
+  "propagated_by",
+  "cycle_no",
+  "lands_week",
+  "lands_date",
+  "cb_consignment",
+  "units",
+  "plants",
+  "order_week",
+  "covers_to",
+  "planting_weeks",
+  "by_hand"
+ ],
+ "fields": [
+  {
+   "fieldname": "supplier",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Supplier",
+   "columns": 2
+  },
+  {
+   "fieldname": "propagated_by",
+   "fieldtype": "Data",
+   "label": "Propagated By",
+   "in_list_view": 0
+  },
+  {
+   "fieldname": "cycle_no",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Delivery",
+   "columns": 1
+  },
+  {
+   "fieldname": "lands_week",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Lands",
+   "columns": 2
+  },
+  {
+   "fieldname": "lands_date",
+   "fieldtype": "Date",
+   "label": "Lands On"
+  },
+  {
+   "fieldname": "cb_consignment",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "units",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Units",
+   "columns": 1
+  },
+  {
+   "fieldname": "plants",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Plants",
+   "columns": 1
+  },
+  {
+   "fieldname": "order_week",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Order By",
+   "columns": 2
+  },
+  {
+   "fieldname": "covers_to",
+   "fieldtype": "Data",
+   "label": "Covers Plantings To"
+  },
+  {
+   "fieldname": "planting_weeks",
+   "fieldtype": "Int",
+   "label": "Planting Weeks Covered"
+  },
+  {
+   "fieldname": "by_hand",
+   "fieldtype": "Check",
+   "label": "Added By Hand"
+  }
+ ],
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-09 15:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Upande Crop Material Planning",
+ "name": "Summer Flower Plan Consignment",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "idx",
+ "sort_order": "ASC",
+ "states": []
+}

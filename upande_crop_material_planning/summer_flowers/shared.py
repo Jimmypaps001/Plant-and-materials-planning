@@ -22,6 +22,7 @@ import importlib
 HOMES = (
 	"upande_production.summer_flowers",
 	"upande_production",
+	"upande_propagation.summer_flowers",
 	"upande_propagation",
 	"upande_crop_material_planning.summer_flowers",
 )

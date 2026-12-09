@@ -55,19 +55,17 @@
   </div>
 
   <div id="pl-body" hidden>
+    <!-- Six steps, in the order the work happens. Each opens on its own pages
+         below it; the pages themselves are the ones the planners already use. -->
     <nav class="pl-tabs" role="tablist" aria-label="{{ _('Sections') }}">
-      <button role="tab" data-tab="overview" class="is-on" aria-selected="true">{{ _("Overview") }}</button>
-      <button role="tab" data-tab="demand" aria-selected="false">{{ _("Market Demand") }}</button>
-      <button role="tab" data-tab="protocol" aria-selected="false">{{ _("Protocol") }}</button>
-      <button role="tab" data-tab="plan" aria-selected="false">{{ _("Production Plan") }}</button>
-      <button role="tab" data-tab="planting" aria-selected="false">{{ _("Planting Plan") }}</button>
-      <button role="tab" data-tab="procurement" aria-selected="false">{{ _("Procurement") }}</button>
-      <button role="tab" data-tab="propagation" aria-selected="false">{{ _("Propagation") }}</button>
-      <button role="tab" data-tab="motherstock" aria-selected="false">{{ _("Materials Planning") }}</button>
-      <button role="tab" data-tab="blocks" aria-selected="false">{{ _("Block Forecast") }}</button>
-      <button role="tab" data-tab="calendar" aria-selected="false">{{ _("Calendar") }}</button>
-      <button role="tab" data-tab="review" aria-selected="false">{{ _("Review") }}<span id="rv-badge" class="pl-badge" hidden></span></button>
+      <button role="tab" data-group="demand" data-tab="demand" aria-selected="false">{{ _("Demand") }}</button>
+      <button role="tab" data-group="plan" data-tab="plan" class="is-on" aria-selected="true">{{ _("Plan") }}</button>
+      <button role="tab" data-group="material" data-tab="motherstock" aria-selected="false">{{ _("Material") }}</button>
+      <button role="tab" data-group="ground" data-tab="blocks" aria-selected="false">{{ _("Ground") }}</button>
+      <button role="tab" data-group="harvest" data-tab="harvest" aria-selected="false">{{ _("Harvest") }}</button>
+      <button role="tab" data-group="review" data-tab="review" aria-selected="false">{{ _("Review") }}<span id="rv-badge" class="pl-badge" hidden></span></button>
     </nav>
+    <nav class="pl-subtabs" id="pl-subtabs" aria-label="{{ _('Pages') }}"></nav>
 
     <!-- ══ OVERVIEW ══ -->
     <section class="pl-pane is-on" data-pane="overview">
@@ -265,6 +263,19 @@
     <section class="pl-pane" data-pane="plan">
       <div class="pl-card">
         <div class="pl-card-head">
+          <div><h2>{{ _("Your plan") }}</h2>
+            <p class="pl-dim" style="margin:2px 0 0">{{ _("What is bought, when it arrives, when it is planted and what it cuts against the demand. On a draft, change any delivery and the plan is worked out again.") }}</p></div>
+        </div>
+        <div id="pn-glance"></div>
+      </div>
+
+      <!-- The working cards behind the plan, out of the way until wanted. -->
+      <details class="pl-more" id="pn-more">
+        <summary>{{ _("More detail on this plan: budget, week by week, what-if and motherstock") }}</summary>
+
+
+      <div class="pl-card">
+        <div class="pl-card-head">
           <div><h2>{{ _("Demand to budget") }}</h2></div>
           <span id="pn-actions" class="pl-actions"></span>
         </div>
@@ -333,6 +344,7 @@
         <div id="pn-ms-note"></div>
         <div id="pn-steps" class="pl-scroll"></div>
       </div>
+      </details>
     </section>
 
     <!-- ══ PROCUREMENT ══ -->
@@ -345,18 +357,26 @@
         <div class="pl-tiles pl-tiles-sm" id="pc-tiles"></div>
         <div id="pc-body" class="pl-scroll"></div>
       </div>
+
+      <!-- The record, not the decision. Who sells it and who raises it is
+           settled on the planning board; this is what came back from it. -->
       <div class="pl-card">
         <div class="pl-card-head">
-          <div><h2>{{ _("Who raises it") }}</h2>
-               <p class="pl-note">{{ _("Our own propagation units raise it free; an outside propagator delivers plants and charges per plant, and gets a purchase order when the procurement plan is approved.") }}</p></div>
+          <div><h2>{{ _("What was agreed") }}</h2>
+               <p class="pl-note">{{ _("Kept on the plan itself: the schedule the sellers confirmed and who raises what arrives. Choosing them is done on the planning board, before the plan is approved.") }}</p></div>
+          <span class="pl-actions">
+            <button type="button" class="pl-btn" data-pc="pull">{{ _("Refresh from procurement") }}</button>
+          </span>
         </div>
-        <div id="pc-buying" class="pl-scroll"></div>
-        <div id="pc-deliveries" class="pl-scroll"></div>
-        <div id="pc-alloc" class="pl-scroll"></div>
+        <div id="pc-record" class="pl-scroll"></div>
       </div>
     </section>
 
     <section class="pl-pane" data-pane="propagation">
+      <div class="pl-card">
+        <div class="pl-card-head"><div><h2>{{ _("Who propagates, and their deliveries to the farm") }}</h2></div></div>
+        <div id="pg-who"></div>
+      </div>
       <div class="pl-card">
         <div class="pl-card-head">
           <div><h2>{{ _("Propagation plan") }}</h2>
@@ -379,21 +399,6 @@
         </div>
         <div class="pl-tiles pl-tiles-sm" id="pg-alloc-tiles"></div>
         <div id="pg-alloc-body" class="pl-scroll"></div>
-      </div>
-      <!-- What actually happened, against what was planned. Its own card
-           because it is a different question from "what should we do": the
-           plan above is an instruction, this is a report. -->
-      <div class="pl-card" id="pa-card" hidden>
-        <div class="pl-card-head">
-          <div><h2>{{ _("What actually happened") }}</h2>
-               <p class="pl-note" id="pa-sub"></p></div>
-          <span id="pa-actions" class="pl-actions"></span>
-        </div>
-        <div class="pl-tiles pl-tiles-sm" id="pa-tiles"></div>
-        <div id="pa-note"></div>
-        <div id="pa-replan"></div>
-        <div id="pa-form"></div>
-        <div id="pa-body" class="pl-scroll"></div>
       </div>
     </section>
 
@@ -572,8 +577,7 @@
     <section class="pl-pane" data-pane="motherstock">
       <div class="pl-card">
         <div class="pl-card-head">
-          <div><h2>{{ _("The motherstock line") }}</h2>
-               <p class="pl-note">{{ _("Sized by the busiest sticking week, because cuttings cannot be banked. Type TC plants and it works out the multiplications; type multiplications and it works out the order. Only Agree this line writes anything.") }}</p></div>
+          <div><h2>{{ _("The motherstock line") }}</h2></div>
           <span class="pl-actions">
             <label class="pl-inline">{{ _("TC plants") }}
               <input type="number" id="tc-qty" min="0" step="50"></label>
@@ -615,12 +619,106 @@
         <div id="tc-note"></div>
         <div id="tc-sup"></div>
         <div id="tc-batches" class="pl-scroll"></div>
+        <div id="tc-buy-plan" class="pl-scroll"></div>
         <div id="tc-root-plan" class="pl-scroll"></div>
         <!-- Motherstock generations. The bought-material path no longer writes
              here, but a crop that IS cut from a pool still does, and taking the
              element away took that table with it. -->
         <div id="tc-gens"></div>
         <div id="tc-weeks" class="pl-scroll"></div>
+      </div>
+
+      <!-- Who supplies it, and in how many cycles. A tissue culture house does
+           not drop a week's plants in that week: it hands an order over in
+           lifts, so part of every consignment lands after the week it was
+           ordered for and is next week's plants, already bought. Choosing
+           suppliers here and trying their cycles against the plan is how that
+           is decided before anything is ordered. Nothing on this card saves. -->
+      <div class="pl-card">
+        <div class="pl-card-head">
+          <div><h2>{{ _("Suppliers and their cycles") }}</h2></div>
+          <span class="pl-actions">
+            <button type="button" class="pl-btn" data-sup="add">{{ _("Add a supplier") }}</button>
+            <button type="button" class="pl-btn" data-sup="run">{{ _("Recalculate") }}</button>
+            <button type="button" class="pl-btn" data-sup="save">{{ _("Save this supply") }}</button>
+            <button type="button" class="pl-btn pl-btn-primary" data-sup="confirm"
+                    title="{{ _('Agrees the suppliers and their cycles. The plan cannot be sent for approval until this is done, because what they hand over is what it will be grown from.') }}"
+            >{{ _("Confirm the supply") }}</button>
+            <button type="button" class="pl-btn" data-sup="adopt"
+                    title="{{ _('Writes these suppliers and their cycles onto the Crop Protocol, so every later plan for this variety opens on them instead of on the two blanket figures. Only who brings it changes — no agronomy, so nothing needs re-approving.') }}"
+            >{{ _("Make this the protocol's default") }}</button>
+            <button type="button" class="pl-btn" data-sup="reset">{{ _("Start again") }}</button>
+            <button type="button" class="pl-btn" data-sup="csv"
+                    title="{{ _('The consignments as a CSV, to send to a supplier or keep beside the order.') }}"
+            >{{ _("Download cycles") }}</button>
+          </span>
+        </div>
+        <!-- The plan before anybody is named. What has to arrive and when is
+             arithmetic off the planting weeks and the lift profile; who brings
+             it is the farm's decision, so the suggestion leaves the names
+             blank and fills in everything else. -->
+        <div class="pl-callout" style="margin-bottom:10px">
+          <b>{{ _("Propose deliveries from the demand") }}</b>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:6px">
+            <label class="pl-inline">{{ _("Buying") }}<select id="sup-mode">
+                <option value="In two halves">{{ _("In two halves") }}</option>
+                <option value="Once for the year">{{ _("Once for the year") }}</option>
+              </select></label>
+            <label class="pl-inline"
+                   title="{{ _('How many suppliers to spread it across. Each brings its share of every delivery, so a week none of them could fill alone is filled between them.') }}"
+            >{{ _("Suppliers") }}<input id="sup-houses" type="number" min="1" max="12"
+                     step="1" value="1" style="width:5em"
+                     oninput="this.dataset.touched=1"></label>
+            <label class="pl-inline"
+                   title="{{ _('How long plants may sit on the bench waiting for their planting week. Nought is a delivery for every planting week: no waiting and no surplus, but the most deliveries. Raising it folds later weeks into the consignment before them.') }}"
+            >{{ _("Plants may wait") }}<input id="sup-wait" type="number" min="0"
+                     max="26" step="1" value="0" style="width:5em"
+                     oninput="this.dataset.touched=1"> {{ _("wks") }}</label>
+            <label class="pl-inline"
+                   title="{{ _('What the next half of the financial year is to be DELIVERED -- set at the half-year, once you have seen how the one running went. Leave it empty and it is worked out from the consignments due in that half.') }}"
+            ><span id="sup-2nd-lbl">{{ _("Second half") }}</span><input id="sup-2nd" type="number" min="0"
+                     step="1" style="width:8em" placeholder="{{ _('from demand') }}"></label>
+            <button type="button" class="pl-btn pl-btn-primary" data-sup="suggest"
+            >{{ _("Suggest a supply plan") }}</button>
+          </div>
+          <div class="pl-dim" id="sup-stated" style="margin-top:6px"></div>
+        </div>
+        <div id="sup-deliveries" class="pl-scroll"></div>
+        <div id="sup-pick"></div>
+        <div class="pl-tiles pl-tiles-sm" id="sup-tiles"></div>
+        <div id="sup-body" class="pl-scroll"></div>
+      </div>
+
+      <!-- Procurement allocation, on the planning side: who sells each way in,
+           what they have confirmed, and who raises what arrives. It was on the
+           procurement tab, a screen people reached after the deciding was
+           done; the deciding happens here, so it belongs here. What the
+           procurement tab shows now is the record of it. -->
+      <div class="pl-card">
+        <div class="pl-card-head">
+          <div><h2>{{ _("Procurement allocation") }}</h2></div>
+        </div>
+        <div id="pc-buying" class="pl-scroll"></div>
+        <div id="pc-impact" class="pl-scroll"></div>
+        <div id="pc-deliveries" class="pl-scroll"></div>
+        <div id="pc-alloc" class="pl-scroll"></div>
+      </div>
+
+      <!-- Last, because it is the answer to everything above it: what each
+           planting buys, plants and stands up once the suppliers and their
+           cycles are settled. -->
+      <!-- Shown on the Plan page (Your plan) now; kept so its script has a home. -->
+      <div class="pl-card" hidden>
+        <div id="tc-planting" class="pl-scroll"></div>
+      </div>
+
+      <!-- The season in one grid, read by colour: what is owed, what is cut,
+           what goes in the ground and who brought it. No prose -- the numbers
+           and the colours are the whole of it. -->
+      <div class="pl-card" hidden>
+        <div class="pl-card-head"><div><h2>{{ _("The season, week by week") }}</h2></div></div>
+        <div id="wb-legend" class="pl-dim" style="margin-bottom:8px"></div>
+        <div id="wb-body" class="pl-scroll"></div>
       </div>
       <!-- The TC lifecycle card stood here: build-up cycles, a standing
            "% diverted to propagation", a Prop-MS column and weeks counted
@@ -791,6 +889,15 @@ body[data-path="summer-flowers-planning"] main{max-width:none;padding-left:0;pad
   color:var(--text-secondary);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px}
 .pl-tabs button:hover{color:var(--text-primary)}
 .pl-tabs button.is-on{color:var(--seq-400);border-bottom-color:var(--seq-400);font-weight:600}
+.pl-subtabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 4px}
+.pl-subtabs:empty{display:none}
+.pl-more{margin-top:14px}
+.pl-more>summary{cursor:pointer;font-weight:600;padding:10px 12px;border:1px solid var(--border);
+  border-radius:10px;background:var(--surface-1);list-style:revert}
+.pl-more[open]>summary{margin-bottom:12px}
+.pl-subtabs button{border:1px solid var(--border);background:transparent;color:var(--text-secondary);
+  border-radius:999px;padding:4px 12px;font-size:.8rem;cursor:pointer}
+.pl-subtabs button.is-on{background:var(--seq-400);border-color:var(--seq-400);color:#fff}
 .pl-pane{display:none}
 .pl-pane.is-on{display:block}
 
@@ -811,6 +918,9 @@ body[data-path="summer-flowers-planning"] main{max-width:none;padding-left:0;pad
 .pl-card-head h2{font-size:1rem;margin:0;font-weight:600}
 .pl-card h3{font-size:.84rem;margin:16px 0 6px;font-weight:600;color:var(--text-secondary)}
 .pl-note{font-size:.76rem;color:var(--text-secondary);margin:6px 0 0}
+/* A loss, wherever one is named beside the figure it bites on. */
+.pl-bad{color:var(--critical)}
+.pl-route-block h3{margin:0 0 2px}
 
 .pl-t tr.pl-tot th{border-top:2px solid var(--border);background:var(--surface-2)}
 .ov-sec{border:1px solid var(--border);border-radius:9px;background:var(--surface-1);
@@ -1196,6 +1306,11 @@ table.pl-t tr.ls-arrive td:first-child{box-shadow:inset 3px 0 0 var(--violet)}
 .fm-x{margin-left:auto;border:0;background:none;font-size:1.35rem;line-height:1;
   color:var(--text-muted);cursor:pointer;padding:0 3px}
 .fm-body{padding:14px 16px;overflow:auto}
+.fm-body p{font-size:.8rem;color:var(--text-secondary);margin:0 0 11px}
+.nm-list{border:1px solid var(--border);border-radius:7px;max-height:230px;
+  overflow:auto;margin:0 0 11px}
+.nm-row{padding:6px 9px;font-size:.78rem;border-bottom:1px solid var(--border)}
+.nm-row:last-child{border-bottom:0}
 .fm-intro{font-size:.8rem;color:var(--text-secondary);margin:0 0 11px}
 .fm-f{display:block;margin-bottom:12px}
 .fm-f>span{display:block;font-size:.74rem;font-weight:600;margin-bottom:4px;
@@ -1303,8 +1418,12 @@ table.pl-t tr.ls-arrive td:first-child{box-shadow:inset 3px 0 0 var(--violet)}
 .xp-links{margin-top:12px;font-size:.76rem;display:flex;gap:10px;flex-wrap:wrap}
 .pl-empty{color:var(--text-muted);font-size:.82rem;padding:10px 0}
 .warn{color:var(--critical)}
+#pn-glance .sfo,#pg-who .sfo{--t:var(--text-primary);--t2:var(--text-secondary);--bd:var(--border);--bg2:var(--surface-2);
+  --s1:var(--series-1);--s2:var(--series-2);--ok:var(--good);--bad:var(--critical)}
 </style>
 
+<script src="/assets/upande_crop_material_planning/js/sf_plan_overview.js"></script>
+<script src="/assets/upande_crop_material_planning/js/sf_propagation.js"></script>
 <script>
 (function () {
   "use strict";
@@ -1398,7 +1517,16 @@ table.pl-t tr.ls-arrive td:first-child{box-shadow:inset 3px 0 0 var(--violet)}
   });
 
   // Transactions live in their own module: planning_api reads, operations_api writes.
-  const OPS = "upande_summer_flowers.summer_flowers.operations_api.";
+  const OPS = "upande_production.summer_flowers.operations_api.";
+  // supply_cycles owns who brings what. The consignment table writes one field
+  // there and nowhere else -- changing a house is not re-agreeing a supply.
+  const SC = "upande_crop_material_planning.summer_flowers.supply_cycles.";
+  const callSupply = (m, a) => new Promise((res, rej) => {
+    frappe.call({ method: SC + m, args: a || {},
+      callback: (r) => res(r && r.message),
+      error: (r) => rej(new Error((r && r.responseJSON &&
+        (r.responseJSON.exc_type || r.responseJSON.message)) || (m + ": failed"))) });
+  });
   const callOp = (m, a) => new Promise((res, rej) => {
     let done = false; const fin = (f, v) => { if (!done) { done = true; f(v); } };
     setTimeout(() => fin(rej, new Error("Timed out: " + m)), 45000);
@@ -1486,7 +1614,26 @@ table.pl-t tr.ls-arrive td:first-child{box-shadow:inset 3px 0 0 var(--violet)}
       // Biggest first, so the fixed colour order runs down the page in the order
       // the reader meets the lines. Beyond four, the rest fold into Other rather
       // than inventing a fifth hue.
-      const ranked = S.mv.series.slice().sort((a, b) =>
+      // The API sends one entry per plan -- variety, farm and season -- so
+      // "All financial years" carries a variety once per season. One line per
+      // crop: seasons joined, and the farm named where a variety has two.
+      const farmsOf = {};
+      S.mv.series.forEach((x) => {
+        (farmsOf[x.variety] = farmsOf[x.variety] || new Set()).add(x.farm);
+      });
+      const lines = new Map();
+      S.mv.series.forEach((x) => {
+        const name = farmsOf[x.variety].size > 1
+          ? `${x.variety} · ${x.farm || "—"}` : x.variety;
+        const m = lines.get(name) || { variety: name, weeks: [], months: [],
+                                       demand_stems: 0, production_stems: 0 };
+        m.weeks = m.weeks.concat(x.weeks || []);
+        m.months = m.months.concat(x.months || []);
+        m.demand_stems += x.demand_stems || 0;
+        m.production_stems += x.production_stems || 0;
+        lines.set(name, m);
+      });
+      const ranked = [...lines.values()].sort((a, b) =>
         (b[key + "_stems"] || 0) - (a[key + "_stems"] || 0));
       labels = (S.mv[grain] || []).map((r) => r.label);
       const idx = new Map(labels.map((l, i) => [l, i]));
@@ -1495,7 +1642,7 @@ table.pl-t tr.ls-arrive td:first-child{box-shadow:inset 3px 0 0 var(--violet)}
         const vals = new Array(labels.length).fill(0);
         (v[grain] || []).forEach((r) => {
           const at = idx.get(r.label);
-          if (at != null) vals[at] = r[key] || 0;
+          if (at != null) vals[at] += r[key] || 0;
         });
         series.push({ label: v.variety, color: VARIETY_COLORS[i], values: vals,
                       fill: i === 0 });
@@ -1511,6 +1658,9 @@ table.pl-t tr.ls-arrive td:first-child{box-shadow:inset 3px 0 0 var(--violet)}
       }
       note = `${S.dvSeries === "demand" ? "Demand" : "Production"} by variety · ` +
         `${ranked.length} varieties`;
+      if (S.mv.totals && S.mv.totals.plans_stale) {
+        note += ` · ${S.mv.totals.plans_stale} of the plans are out of date`;
+      }
     } else {
       const src = multi ? S.mv : S.dv;
       const rows = (src && src[grain]) || [];
@@ -1650,26 +1800,58 @@ table.pl-t tr.ls-arrive td:first-child{box-shadow:inset 3px 0 0 var(--violet)}
                : (d.chains || []).length > 1
                    ? " · no split stated, so the planner divides it evenly" : "");
     }
-    el.innerHTML = '<table class="pl-t"><thead><tr><th>Stage</th>' +
+    // One table per ROUTE, each ending in what that road survives. Running
+    // every chain together in one column of stages said neither of them: a
+    // variety bought as tissue culture and as roots loses different amounts
+    // in different places, and the reader could not see where one road
+    // stopped and the next began.
+    const chains = (d.chains || []);
+    const head = '<thead><tr><th>Stage</th>' +
       '<th class="n">Weeks</th><th class="n">Loss</th><th class="n">Yields</th>' +
-      // The split the planner reads off this protocol. It was nowhere on this
-      // tab, so a card saying "the protocol\'s own split, 82.18% tissue
-      // culture" sent people here to look for a number the page never showed.
       '<th class="n">Share<br><span class="text-muted">of the crop</span></th>' +
-      '<th>Bought</th><th class="n">Lead</th></tr></thead><tbody>' +
-      rows.map((r) => {
-        const step = r.row_type === "Step";
-        const name = step
-          ? `<span class="pl-note">↳</span> ${esc(r.step || "")}`
-          : `<strong>${esc(r.stage || "")}</strong>`;
-        return `<tr><td style="${step ? "padding-left:22px" : ""}">${name}</td>` +
-          `<td class="n">${r.weeks || 0}</td>` +
-          `<td class="n">${r.loss_pct ? numx(r.loss_pct) + "%" : "—"}</td>` +
-          `<td class="n">${!step && r.yields_per_unit !== 1 ? "×" + numx(r.yields_per_unit) : "—"}</td>` +
-          `<td class="n">${r.share_pct ? numx(r.share_pct) + "%" : "—"}</td>` +
-          `<td>${r.is_purchase ? "yes" : ""}</td>` +
-          `<td class="n">${r.is_purchase && r.lead_weeks ? r.lead_weeks + "w" : "—"}</td></tr>`;
-      }).join("") + "</tbody></table>";
+      '<th>Bought</th><th class="n">Lead</th></tr></thead>';
+    const line = (r, step) => {
+      const name = step
+        ? `<span class="pl-note">↳</span> ${esc(r.step || "")}`
+        : `<strong>${esc(r.stage || "")}</strong>`;
+      return `<tr><td style="${step ? "padding-left:22px" : ""}">${name}</td>` +
+        `<td class="n">${r.weeks || 0}</td>` +
+        `<td class="n">${r.loss_pct ? numx(r.loss_pct) + "%" : "—"}</td>` +
+        `<td class="n">${!step && r.yields_per_unit !== 1 && r.yields_per_unit != null
+            ? "×" + numx(r.yields_per_unit) : "—"}</td>` +
+        `<td class="n">${r.share_pct ? numx(r.share_pct) + "%" : "—"}</td>` +
+        `<td>${r.is_purchase ? "yes" : ""}</td>` +
+        `<td class="n">${r.is_purchase && r.lead_weeks ? r.lead_weeks + "w" : "—"}</td></tr>`;
+    };
+    if (chains.length) {
+      el.innerHTML = chains.map((c, i) => {
+        const body = (c.stages || []).map((st) =>
+          line(st, false) +
+          (st.steps || []).map((x) => line({ step: x.step, weeks: x.weeks,
+                                             loss_pct: x.loss_pct }, true)).join("")
+        ).join("");
+        const chain = (c.losses || []).map((x) =>
+          `${esc(x.at)} <span class="pl-bad">−${numx(x.loss_pct)}%</span>`).join(" · ");
+        const lifts = (c.lifts || []).length
+          ? `${c.lifts.length} lift${c.lifts.length > 1 ? "s" : ""}: ` +
+            c.lifts.map((x) => `${numx(x.share_pct)}% at ${x.weeks_after_arrival}w`).join(" · ")
+          : "";
+        return `<div class="pl-route-block"${i ? ' style="margin-top:18px"' : ""}>` +
+          `<h3>Route ${i + 1} — ${esc(c.label || c.entry || "")}</h3>` +
+          `<p class="pl-note">${c.share_pct ? numx(c.share_pct) + "% of the order" :
+              (chains.length > 1 ? "no share stated" : "the whole order")}` +
+          `${c.is_purchase && c.lead_weeks ? ` · ${c.lead_weeks}w lead` : ""}` +
+          `${c.notice_weeks ? ` · ${c.notice_weeks}w from order to a plant` : ""}` +
+          `${lifts ? ` · ${lifts}` : ""}</p>` +
+          `<table class="pl-t">${head}<tbody>${body}</tbody></table>` +
+          `<p class="pl-note" style="margin-top:6px">Losses on this road: ` +
+          `${chain || "none stated"} → <b>${numx(c.survival_pct)}%</b> of what ` +
+          `is bought stands up.</p></div>`;
+      }).join("");
+      return;
+    }
+    el.innerHTML = '<table class="pl-t">' + head + "<tbody>" +
+      rows.map((r) => line(r, r.row_type === "Step")).join("") + "</tbody></table>";
   }
 
   function drawLifetimeProfile(d) {
@@ -2025,7 +2207,7 @@ table.pl-t tr.ls-arrive td:first-child{box-shadow:inset 3px 0 0 var(--violet)}
       const tD = all.reduce((a, x) => a + (x.demand_stems || 0), 0);
       const tP = all.reduce((a, x) => a + (x.production_stems || 0), 0);
       const tPl = all.reduce((a, x) => a + (x.plantings || 0), 0);
-      const tPlants = all.reduce((a, x) => a + (x.plants || 0), 0);
+      const tPlants = all.reduce((a, x) => a + (x.plants_needed || x.plants || 0), 0);
       const unplaced = all.reduce((a, x) => a + ((x.plantings || 0) - (x.placed || 0)), 0);
       secs.push(sec("All varieties", `${all.length} plans`, [
         row("Demand", num(tD), "stems asked for, every variety"),
@@ -2120,21 +2302,33 @@ table.pl-t tr.ls-arrive td:first-child{box-shadow:inset 3px 0 0 var(--violet)}
         all.map((x) => {
           const pr = x.propagation, pc = x.procurement;
           const cov = x.coverage_pct || 0;
-          return `<tr><td>${esc(x.variety)}</td><td>${esc(x.farm || "—")}</td>` +
+          return `<tr><td>${esc(x.variety)}` +
+            (S.season ? "" : `<br><span class="pl-note">${esc(seasonLabel(x.season))}</span>`) +
+            (x.stale
+              ? ` <span class="pill" title="${esc(x.stale_note || "")}">` +
+                `<i class="dot2" style="background:var(--warning)"></i>out of date</span>`
+              : "") +
+            `</td><td>${esc(x.farm || "—")}</td>` +
             `<td class="n">${num(x.demand_stems)}</td>` +
             `<td class="n">${num(x.production_stems)}</td>` +
             `<td class="n" style="color:var(${cov >= 100 ? "--good" : "--serious"})">` +
-              `${cov.toFixed(0)}%</td>` +
+              `${cov.toFixed(0)}%` +
+              (x.too_late_plantings && x.on_time_coverage_pct != null
+                ? `<br><span class="pl-note" title="Leaving out the ${num(x.too_late_plantings)} plantings that are too late for a new order">` +
+                  `${(x.on_time_coverage_pct || 0).toFixed(0)}% on time</span>`
+                : "") + `</td>` +
             `<td>${d8(x.first_planting)}</td><td>${d8(x.last_planting)}</td>` +
             `<td class="n">${num(x.plantings)}` +
               (x.plantings && x.placed < x.plantings
                 ? ` <span class="pl-note">(${num(x.plantings - x.placed)} unplaced)</span>`
+                : "") +
+              ((x.plants_needed || 0) > (x.plants || 0)
+                ? `<br><span class="pl-note">${num(x.plants || 0)} of ` +
+                  `${num(x.plants_needed)} plants have a block</span>`
                 : "") + `</td>` +
             `<td>${pr ? `<a href="/app/summer-flower-propagation-plan/${
                  encodeURIComponent(pr.name)}" target="_blank">${esc(pr.name)}</a>` +
                  `<br><span class="pl-note">${esc(pr.status || "")}` +
-                 (pr.cuttings_uncovered
-                   ? ` · ${num(pr.cuttings_uncovered)} uncovered` : "") +
                  `</span>` : `<span class="pl-note">none</span>`}</td>` +
             `<td>${pc ? `<a href="/app/summer-flower-procurement-plan/${
                  encodeURIComponent(pc.name)}" target="_blank">${esc(pc.name)}</a>` +
@@ -2333,8 +2527,15 @@ table.pl-t tr.ls-arrive td:first-child{box-shadow:inset 3px 0 0 var(--violet)}
     // across three years, a today marker, and the planting named inside its own
     // bar wherever the bar is wide enough to hold it.
     const blocks = [...new Set(occ.map((o) => o.block))].sort();
+    // A crop nobody has given an uprooting date holds its block with no end.
+    // The server says so with a sentinel far-future date; drawn literally it
+    // would put the axis in the year 2999 and squeeze three real years into a
+    // few pixels, so the scale ends at the last date anybody actually stated
+    // and those bars run off the right-hand edge instead.
+    const openEnded = (o) => +new Date(o.end) > +new Date("2900-01-01");
     const t0 = Math.min(...occ.map((o) => +new Date(o.start)));
-    const t1 = Math.max(...occ.map((o) => +new Date(o.end)));
+    const stated = occ.filter((o) => !openEnded(o)).map((o) => +new Date(o.end));
+    const t1 = Math.max(...stated, ...occ.map((o) => +new Date(o.start)), Date.now());
     const span = Math.max(1, t1 - t0);
     const padL = 132, padR = 18, padT = 40, rowH = 26, padB = 14;
     const h = padT + blocks.length * rowH + padB, w = 1120;
@@ -2382,12 +2583,14 @@ table.pl-t tr.ls-arrive td:first-child{box-shadow:inset 3px 0 0 var(--violet)}
     let bars = "";
     occ.forEach((o) => {
       const i = blocks.indexOf(o.block);
+      const open = openEnded(o);
       const bx = x(+new Date(o.start));
-      const bw = Math.max(4, x(+new Date(o.end)) - bx);
+      const bw = Math.max(4, (open ? w - padR : x(+new Date(o.end))) - bx);
       const y = padT + i * rowH + 4;
-      const label = `${shortBlock(o.block)} · ${o.beds}b`;
+      const label = `${shortBlock(o.block)} · ${o.beds}b${open ? " · no end" : ""}`;
       bars += `<g data-tip="${esc(`<b>${shortBlock(o.block)}</b><br>${o.ref}<br>` +
-        `${o.start} → ${o.end}<br>${o.beds} beds · ${o.status}`)}">` +
+        `${o.start} → ${open ? "no uprooting date, so no end" : o.end}` +
+        `<br>${o.beds} beds · ${o.status}`)}">` +
         `<rect x="${bx.toFixed(1)}" y="${y}" width="${bw.toFixed(1)}" ` +
         `height="${rowH - 9}" rx="3" fill="${FILL[o.status] || "var(--seq-200)"}"/>` +
         (bw > 92 ? `<text x="${(bx + 6).toFixed(1)}" y="${y + rowH - 15}" ` +
@@ -2620,7 +2823,11 @@ table.pl-t tr.ls-arrive td:first-child{box-shadow:inset 3px 0 0 var(--violet)}
       // Cuttings belong to propagation, which is where they are decided and where
       // the pool that supplies them is. On the planting plan they were a figure
       // with nothing to be read against.
-      { k: "Plants", v: num(t.plants), m: num(t.beds) + " beds to fill",
+      // What goes in the ground, which is what has to be bought, carried and
+      // planted. The standing figure is what is left of it once established,
+      // and the materials card counts the same way.
+      { k: "Plants to plant", v: num(t.plants_to_plant || t.plants),
+        m: num(t.plants) + " standing · " + num(t.beds) + " beds to fill",
         why: "plants_required" },
       { k: "Blocks needed", v: num(t.blocks_needed),
         m: num(t.blocks_available) + " available" + (short > 0 ? " · short " + num(short) : ""),
@@ -2631,6 +2838,12 @@ table.pl-t tr.ls-arrive td:first-child{box-shadow:inset 3px 0 0 var(--violet)}
         m: "under the protocol's minimum area", c: t.below_minimum ? "--warning" : "--good" },
       { k: "Week passed", v: num(t.in_past), m: "cannot be planted",
         c: t.in_past ? "--critical" : "--good" },
+      // Kept in the plan because the demand needs them, but material ordered
+      // today lands too late for them: they need rooted cuttings or plants.
+      { k: "Too late for a new order", v: num(t.too_late || 0),
+        m: t.earliest_planting ? "earliest planting " + t.earliest_planting
+                               : "no order lead on this route",
+        c: t.too_late ? "--serious" : "--good" },
     ].map(tile).join("");
     // Ordered by whichever date is being read. A planting plan is read as a
     // sequence -- first to last -- and which date puts it in sequence depends on
@@ -2661,15 +2874,22 @@ table.pl-t tr.ls-arrive td:first-child{box-shadow:inset 3px 0 0 var(--violet)}
     // sequence on screen rather than a row id that moves when the sort changes.
     $("pp-table").innerHTML =
       '<table class="pl-t"><thead><tr><th>#</th><th>Planting week</th>' +
-      '<th>Uprooting week</th><th class="n">Plants</th>' +
+      '<th>Uprooting week</th><th class="n">Plants to plant</th>' +
       '<th class="n">Area m²</th><th class="n">Area ha</th>' +
-      '<th class="n">Stems over its life</th>' +
+      '<th class="n">Stems in the season</th>' +
+      '<th class="n">Over its life</th>' +
       '<th class="n">Stems / plant</th><th>Flags</th>' +
       '</tr></thead><tbody>' +
       shown.map((r, i) => {
         const f = [];
         if (r.below_minimum) f.push('<span class="pill"><i class="dot2" style="background:var(--warning)"></i>below min</span>');
         if (r.in_past) f.push('<span class="pill"><i class="dot2" style="background:var(--critical)"></i>past</span>');
+        if (r.too_late && !r.in_past) f.push('<span class="pill" title="Before the earliest week material ordered today could be planted: needs rooted cuttings or plants"><i class="dot2" style="background:var(--serious)"></i>too late</span>');
+        // Crop already in the ground is not crop to plant. It shares the table
+        // because the season is one season, and it is marked because a column
+        // headed "Plants to plant" that counts standing crop is a column that
+        // disagrees with the material plan by the size of the standing crop.
+        if (!r.is_new) f.push('<span class="pill"><i class="dot2" style="background:var(--text-muted,#888)"></i>standing</span>');
         const ha = Number(r.net_area_ha) || 0;
         // Week and date together: the plan is worked in weeks and the calendar is
         // read in dates, and putting one without the other makes somebody convert.
@@ -2678,27 +2898,51 @@ table.pl-t tr.ls-arrive td:first-child{box-shadow:inset 3px 0 0 var(--violet)}
           `${date ? ` <span class="bf-meta">${fdate(date)}</span>` : ""}</td>`;
         return `<tr><td>${i + 1}</td>` +
           wk(r.plant, r.planting_date) +
-          wk(r.uproot_date ? isoLabel(r.uproot_date) : "", r.uproot_date) +
-          `<td class="n">${num(r.plants)}</td>` +
+          (r.open_ended
+            ? `<td><span class="pill"><i class="dot2" style="background:var(--warning)"></i>` +
+              `no end stated</span></td>`
+            : wk(r.uproot_date ? isoLabel(r.uproot_date) : "", r.uproot_date)) +
+          `<td class="n${r.is_new ? "" : " text-muted"}">${
+            num(r.is_new ? (r.plants_to_plant || r.plants) : r.plants)}</td>` +
           `<td class="n">${num(Math.round(ha * 10000))}</td>` +
           `<td class="n">${ha.toFixed(4)}</td>` +
-          `<td class="n">${num(r.lifetime_stems)}</td>` +
+          `<td class="n">${num(r.season_stems)}</td>` +
+          `<td class="n text-muted">${num(r.lifetime_stems)}</td>` +
           `<td class="n">${r.plants ? ((r.lifetime_stems || 0) / r.plants).toFixed(1) : "—"}</td>` +
           `<td>${f.join(" ")}</td></tr>`;
       }).join("") +
       // The total is of every planting, not only the 400 drawn, so the figure at
       // the bottom answers for the plan rather than for the page.
       (function () {
-        const tp = rows.reduce((a, r) => a + (Number(r.plants) || 0), 0);
-        const ts = rows.reduce((a, r) => a + (Number(r.lifetime_stems) || 0), 0);
-        const th = rows.reduce((a, r) => a + (Number(r.net_area_ha) || 0), 0);
+        // The totals split the way the plan does. What is planted is what is
+        // ordered; what is standing is already paid for and already in the
+        // ground, and adding the two gave a "plants to plant" the material
+        // plan could never match.
+        const fresh = rows.filter((r) => r.is_new);
+        const held = rows.filter((r) => !r.is_new);
+        const sum = (list, f) => list.reduce((a, r) => a + (Number(f(r)) || 0), 0);
+        const tp = sum(fresh, (r) => r.plants_to_plant || r.plants);
+        const th = sum(fresh, (r) => r.net_area_ha);
+        const ts = sum(rows, (r) => r.lifetime_stems);
+        const tseason = sum(rows, (r) => r.season_stems);
+        const hp = sum(held, (r) => r.plants);
+        const hh = sum(held, (r) => r.net_area_ha);
         return '<tr class="pl-tot"><th colspan="3">' +
-          `${num(rows.length)} plantings</th>` +
+          `${num(fresh.length)} to plant</th>` +
           `<th class="n">${num(tp)}</th>` +
           `<th class="n">${num(Math.round(th * 10000))}</th>` +
           `<th class="n">${th.toFixed(4)}</th>` +
-          `<th class="n">${num(ts)}</th>` +
-          `<th class="n">${tp ? (ts / tp).toFixed(1) : "—"}</th><th></th></tr>`;
+          `<th class="n">${num(tseason)}</th>` +
+          `<th class="n text-muted">${num(ts)}</th>` +
+          `<th class="n">${tp ? (ts / tp).toFixed(1) : "—"}</th><th></th></tr>` +
+          (held.length
+            ? `<tr class="pl-tot text-muted"><th colspan="3">` +
+              `${num(held.length)} already standing</th>` +
+              `<th class="n">${num(hp)}</th>` +
+              `<th class="n">${num(Math.round(hh * 10000))}</th>` +
+              `<th class="n">${hh.toFixed(4)}</th>` +
+              `<th colspan="4"></th></tr>`
+            : "");
       })() +
       "</tbody></table>" +
       (rows.length > shown.length
@@ -2819,7 +3063,7 @@ table.pl-t tr.ls-arrive td:first-child{box-shadow:inset 3px 0 0 var(--violet)}
     const body = rows.map(({ b, p }, i) => {
       const tot = Object.values(cellAt[i]).reduce((a, c) => a + c.stems, 0);
       return `<tr><td class="hc-k" title="${esc(p.name)} · planted ` +
-        `${fdate(p.planting_date)} · uproot ${fdate(p.uproot_date)}">` +
+        `${fdate(p.planting_date)} · uproot ${p.uproot_date ? fdate(p.uproot_date) : "none stated"}">` +
         `${esc(b.block_code)}</td>` +
         `<td class="hc-m">${esc(vname(p.variety))}</td>` +
         `<td class="hc-m">${num(p.beds)}</td>` +
@@ -2978,211 +3222,6 @@ table.pl-t tr.ls-arrive td:first-child{box-shadow:inset 3px 0 0 var(--violet)}
       `</span></div><div class="bg-grid">${cells}</div></div>`;
   }
 
-  // ══════════════════ WHAT ACTUALLY HAPPENED ══════════════════
-  // The plan above says what the unit should do. This says what it did, and
-  // what that costs the rest of the season. Kept apart from the plan on
-  // purpose: an instruction and a report read differently, and merging them is
-  // how a figure that was promised and a figure that arrived end up in one
-  // column with nobody able to say which is which.
-  const PA_EVENTS = [
-    ["TC Received", "Tissue culture arrived at the unit", "units"],
-    ["Roots Withdrawn", "Roots drawn out of the cold store", "units"],
-    ["Plants To Farm", "Plants handed over to the farm", "plants"],
-    ["Loss", "Plants lost at the unit", "plants"],
-  ];
-
-  function renderActuals() {
-    const card = $("pa-card");
-    if (!card) return;
-    const r = S.pg;
-    if (!r || r.error || !r.propagation_plan || !r.actuals) {
-      card.hidden = true;
-      return;
-    }
-    card.hidden = false;
-    const a = r.actuals;
-
-    $("pa-sub").innerHTML = a.reported_to
-      ? `The unit has reported up to <b>${fdate(a.reported_to)}</b>. ` +
-        `${num(a.recorded)} records, ${num(a.weeks_closed)} weeks judged.`
-      : `Nothing recorded yet. Weeks already past read as <i>not reported</i> ` +
-        `rather than as missed — nobody has said either way.`;
-
-    $("pa-actions").innerHTML =
-      `<button type="button" class="pl-btn" data-pa="new">Record what happened</button>`;
-
-    const tiles = [
-      { k: "Plants to the farm", v: num(a.plants_to_farm),
-        m: a.weeks_closed ? `over ${num(a.weeks_closed)} weeks judged`
-                          : "no week judged yet" },
-      { k: "Carried short", v: num(a.carried_short),
-        m: a.ahead ? `net of ${num(a.ahead)} delivered over` : "on the closed weeks",
-        c: a.carried_short ? "--critical" : "--good" },
-      { k: "Survival achieved",
-        v: a.survival_pct ? a.survival_pct.toFixed(1) + "%" : "—",
-        m: a.survival_basis || "" },
-    ];
-    if (a.tc_received || a.roots_withdrawn) {
-      tiles.splice(1, 0, {
-        k: "Material in", v: num(a.tc_received + a.roots_withdrawn),
-        m: `${num(a.tc_received)} TC plants, ${num(a.roots_withdrawn)} roots` });
-    }
-    if (a.plants_lost) {
-      tiles.push({ k: "Lost at the unit", v: num(a.plants_lost), c: "--warning",
-        m: "recorded as losses" });
-    }
-    $("pa-tiles").innerHTML = tiles.map(tile).join("");
-
-    $("pa-note").innerHTML = a.note
-      ? `<div class="pl-callout">${esc(a.note).replace(/\n/g, "<br>")}</div>` : "";
-
-    // The proposal, and the one button that acts on it. Never shown when there
-    // is nothing to accept: a button that always refuses teaches people to
-    // stop reading buttons.
-    $("pa-replan").innerHTML = a.replan_note
-      ? `<div class="pl-callout"><b>The re-plan</b><br>` +
-        `${esc(a.replan_note).replace(/\n/g, "<br>")}</div>` +
-        (a.replan_cover > 0
-          ? `<p><button type="button" class="pl-btn primary" data-pa="accept">` +
-            `Accept — move ${num(a.replan_cover)} plants forward</button></p>`
-          : "")
-      : "";
-
-    $("pa-body").innerHTML = paWeeks(r) + paConsignments(r);
-    $("pa-form").innerHTML = S.paOpen ? paForm(r) : "";
-  }
-
-  // Only the weeks that have been judged, plus the ones carrying an uplift. A
-  // table of forty weeks that have not happened says nothing about what did.
-  function paWeeks(r) {
-    const rows = (r.weeks || []).filter(
-      (w) => (w.state && w.state !== "To Come" && w.state !== "Not Reported")
-             || w.uplift);
-    if (!rows.length) return "";
-    return `<div class="text-muted small" style="text-transform:uppercase;` +
-      `letter-spacing:.05em;margin:14px 0 4px">Weeks judged — promised ` +
-      `against delivered</div>` +
-      `<table class="pl-t"><thead><tr><th>Week</th><th>To the farm</th>` +
-      `<th class="n">Promised</th><th class="n">Delivered</th>` +
-      `<th class="n">Variance</th><th class="n">Re-plan</th>` +
-      `<th>State</th><th>From</th></tr></thead><tbody>` +
-      rows.map((w) => {
-        const v = w.variance || 0;
-        return `<tr><td class="text-muted">${esc(w.label || "")}</td>` +
-          `<td>${fdate(w.deliver_on)}</td>` +
-          `<td class="n">${num(w.promised)}</td>` +
-          `<td class="n">${w.delivered ? num(w.delivered) : "—"}</td>` +
-          `<td class="n"${v < 0 ? ' style="color:var(--critical)"' : ""}>` +
-          `${v > 0 ? "+" : ""}${v ? num(v) : "—"}</td>` +
-          `<td class="n">${w.uplift ? "+" + num(w.uplift) : ""}</td>` +
-          `<td>${paState(w.state)}</td>` +
-          `<td class="text-muted small">${esc(w.recorded_from || "")}</td></tr>`;
-      }).join("") + `</tbody></table>`;
-  }
-
-  function paConsignments(r) {
-    const rows = (r.consignments || []).filter(
-      (c) => c.state && c.state !== "Awaited" && c.state !== "Not Reported");
-    if (!rows.length) return "";
-    return `<div class="text-muted small" style="text-transform:uppercase;` +
-      `letter-spacing:.05em;margin:14px 0 4px">Consignments — due ` +
-      `against received</div>` +
-      `<table class="pl-t"><thead><tr><th>Week</th><th>Form</th><th>From</th>` +
-      `<th class="n">Due</th><th class="n">Received</th><th class="n">Variance</th>` +
-      `<th class="n">Days late</th><th>State</th><th>Recorded</th>` +
-      `</tr></thead><tbody>` +
-      rows.map((c) => {
-        const v = c.variance_units || 0;
-        return `<tr><td>${fdate(c.week)}</td><td>${esc(c.form || "")}</td>` +
-          `<td class="text-muted small">${esc(c.source || "")}</td>` +
-          `<td class="n">${num(c.units)}</td>` +
-          `<td class="n">${c.actual_units ? num(c.actual_units) : "—"}</td>` +
-          `<td class="n"${v < 0 ? ' style="color:var(--critical)"' : ""}>` +
-          `${v > 0 ? "+" : ""}${v ? num(v) : "—"}</td>` +
-          `<td class="n">${c.days_late ? num(c.days_late) : ""}</td>` +
-          `<td>${paState(c.state)}</td>` +
-          `<td class="text-muted small">${esc(c.recorded_from || "")}</td></tr>`;
-      }).join("") + `</tbody></table>`;
-  }
-
-  function paState(st) {
-    const bad = { Missed: 1, Short: 1, Part: 1 };
-    const good = { Delivered: 1, Arrived: 1 };
-    const colour = bad[st] ? "var(--critical)" : good[st] ? "var(--good)" : "";
-    return `<span${colour ? ` style="color:${colour}"` : ""}>${esc(st || "")}</span>`;
-  }
-
-  // The form. Deliberately short: a date, what happened, how many, and which
-  // planned week it answers. Everything else about the event lives on the
-  // record itself, where somebody who needs it can open it.
-  function paForm(r) {
-    const cons = {};
-    (r.consignments || []).forEach((c) => { if (c.week) cons[c.week] = c; });
-    const conWeeks = Object.keys(cons).sort();
-    const weeks = (r.weeks || []).filter((w) => w.deliver_on);
-    return `<div class="pl-callout"><b>Record what happened</b>` +
-      `<div class="pl-row" style="gap:8px;flex-wrap:wrap;margin-top:8px">` +
-      `<label>What<br><select id="pa-event">` +
-      PA_EVENTS.map(([k, label]) =>
-        `<option value="${esc(k)}">${esc(label)}</option>`).join("") +
-      `</select></label>` +
-      `<label>On<br><input type="date" id="pa-date" value="${esc(todayISO())}"></label>` +
-      `<label>Against planned week<br><select id="pa-week">` +
-      `<option value="">(match it by date)</option>` +
-      conWeeks.map((w) =>
-        `<option value="${esc(w)}">${esc(w)} — ${esc(cons[w].form)}, ` +
-        `${num(cons[w].units)} due</option>`).join("") +
-      weeks.map((w) =>
-        `<option value="${esc(w.deliver_on)}">${esc(w.deliver_on)} — to the ` +
-        `farm, ${num(w.promised || w.plants_to_stick)} due</option>`).join("") +
-      `</select></label>` +
-      `<label>How many<br><input type="number" id="pa-qty" min="0" step="1"></label>` +
-      `<label>Consignment<br><input type="text" id="pa-ref" placeholder="batch, lift, note"></label>` +
-      `<label>Reason (a loss needs one)<br><input type="text" id="pa-reason"></label>` +
-      `</div><p style="margin-top:8px">` +
-      `<button type="button" class="pl-btn primary" data-pa="save">Record it</button> ` +
-      `<button type="button" class="pl-btn quiet" data-pa="cancel">Cancel</button>` +
-      `</p></div>`;
-  }
-
-  function todayISO() {
-    return new Date().toISOString().slice(0, 10);
-  }
-
-  function paSave() {
-    const r = S.pg;
-    const event = $("pa-event").value;
-    const spec = PA_EVENTS.find((e) => e[0] === event);
-    const qty = parseInt($("pa-qty").value, 10) || 0;
-    if (!qty) { toast("How many? A movement of nothing is not an event."); return; }
-    const body = {
-      propagation_plan: r.propagation_plan,
-      event: event,
-      actual_date: $("pa-date").value || todayISO(),
-      against_week: $("pa-week").value || null,
-      reference: $("pa-ref").value || null,
-      reason: $("pa-reason").value || null,
-    };
-    // Units for material coming in, plants for what goes out or is lost. The
-    // two are not interchangeable: a root is not the plants it becomes.
-    body[spec && spec[2] === "plants" ? "plants" : "units"] = qty;
-    call("record_propagation_actual", body)
-      .then((res) => {
-        toast(`Recorded ${res.name}.`);
-        S.paOpen = false;
-        loadPropagation();
-      })
-      .catch((e) => toast(e.message || "Could not record it."));
-  }
-
-  function paAccept() {
-    call("accept_propagation_replan", { propagation_plan: S.pg.propagation_plan })
-      .then((res) => {
-        toast(`${res.accepted} weeks took in ${num(res.plants)} plants.`);
-        loadPropagation();
-      })
-      .catch((e) => toast(e.message || "Could not accept the re-plan."));
-  }
   // ══════════════════════════ PROPAGATION ══════════════════════════
   function loadPropagation() {
     callRl("propagation_overview", { production_plan: S.plan })
@@ -3190,9 +3229,8 @@ table.pl-t tr.ls-arrive td:first-child{box-shadow:inset 3px 0 0 var(--violet)}
       .catch((e) => { S.pgo = { error: e.message }; renderOverview(); });
     return call("propagation_detail", { plan: S.plan || null,
                                         variety: S.variety, farm: S.farm })
-      .then((r) => { S.pg = r; renderPropagation(); renderActuals(); })
-      .catch((e) => { S.pg = { error: e.message }; renderPropagation();
-                      renderActuals(); });
+      .then((r) => { S.pg = r; renderPropagation(); })
+      .catch((e) => { S.pg = { error: e.message }; renderPropagation(); });
   }
 
   // Dates and quantities, in the order they happen. No explanation: somebody
@@ -3302,20 +3340,10 @@ table.pl-t tr.ls-arrive td:first-child{box-shadow:inset 3px 0 0 var(--violet)}
       `${esc(r.variety)} at ${esc(r.farm)} · status <b>${esc(r.status)}</b>` +
       (r.protocol ? ` · protocol ${esc(r.protocol)}` : "") +
       (r.protocol_stale
-        ? ' <span class="pill"><i class="dot2" style="background:var(--warning)"></i>' +
-          'protocol changed since build</span>' : "");
-    $("pg-actions").innerHTML = [
-      r.status === "Draft" || r.status === "Rejected"
-        ? `<button type="button" class="pl-btn" data-pg="submit">Submit for approval</button>` : "",
-      r.status === "Pending Approval"
-        ? `<button type="button" class="pl-btn primary" data-pg="approve">Approve</button>` : "",
-      r.status === "Pending Approval"
-        ? `<button type="button" class="pl-btn" data-pg="reject">Reject</button>` : "",
-      r.status === "Approved" && !t.batches_created
-        ? `<button type="button" class="pl-btn primary" data-pg="batch">Create motherstock batch</button>` : "",
-      r.status === "Approved" && !t.requests_created
-        ? `<button type="button" class="pl-btn" data-pg="requests">Create seedling requests</button>` : "",
-    ].filter(Boolean).join(" ");
+        ? ` <span class="pill" title="${esc(r.protocol_note || "")}">` +
+          '<i class="dot2" style="background:var(--warning)"></i>' +
+          'out of date since build</span>' : "");
+    $("pg-actions").innerHTML = "";
 
     // The year/week pickers have to reach the tiles, not just the table below
     // them: a headline reading 344,400 plants while the table under it shows one
@@ -3364,20 +3392,9 @@ table.pl-t tr.ls-arrive td:first-child{box-shadow:inset 3px 0 0 var(--violet)}
                                         : "this sizes the motherstock"}` },
     ].map(tile).join("");
 
-    $("pg-warn").innerHTML = r.warning
-      ? `<div class="pl-callout">${esc(r.warning).replace(/\n/g, "<br>")}</div>` : "";
+    $("pg-warn").innerHTML = "";
 
     let html = "";
-    if (t.tc_order_date) {
-      html += `<h3 class="pl-h3">Tissue culture schedule</h3>` +
-        `<div class="pg-track">` +
-        [["Order TC", t.tc_order_date], ["On farm", t.tc_on_farm_date],
-         ["First sticking", t.first_sticking_date]].map(([k, v], i, a) =>
-          `<div class="pg-stop"><div class="pg-k">${esc(k)}</div>` +
-          `<div class="pg-v">${esc(v || "—")}</div></div>` +
-          (i < a.length - 1 ? '<div class="pg-arrow">→</div>' : "")
-        ).join("") + `</div>`;
-    }
 
     // One visual and one table over the same weeks: what has to be stuck, what
     // there is to stick, and the gap. Cuttings required is carried beside
@@ -3426,19 +3443,6 @@ table.pl-t tr.ls-arrive td:first-child{box-shadow:inset 3px 0 0 var(--violet)}
         '</tbody></table>';
     }
 
-    html += `<h3 class="pl-h3">Where the cuttings come from</h3>` +
-      (r.sources.length
-        ? '<table class="pl-t"><thead><tr><th>Source</th><th>Batch</th>' +
-          '<th class="n">Mother plants</th><th class="n">Cuttings / week</th>' +
-          '<th>Available from</th><th>Until</th><th>Notes</th></tr></thead><tbody>' +
-          r.sources.map((x) => `<tr><td><b>${esc(x.source_type)}</b></td>` +
-            `<td>${esc(x.batch || "—")}</td><td class="n">${num(x.mother_plants)}</td>` +
-            `<td class="n">${num(x.weekly_capacity)}</td>` +
-            `<td>${esc(x.available_from || "—")}</td>` +
-            `<td>${esc(x.available_to || "—")}</td>` +
-            `<td>${esc(x.notes || "")}</td></tr>`).join("") + "</tbody></table>"
-        : '<p class="pl-empty">No sources.</p>');
-
     if (r.batches && r.batches.length) {
       html += `<h3 class="pl-h3">Motherstock batches raised</h3>` +
         '<table class="pl-t"><thead><tr><th>Batch</th><th>Status</th>' +
@@ -3460,7 +3464,7 @@ table.pl-t tr.ls-arrive td:first-child{box-shadow:inset 3px 0 0 var(--violet)}
     html += `<h3 class="pl-h3">Sticking week by week</h3>` +
       `<p class="pl-note">Capacity is what the standing and new pools can actually ` +
       `cut that week. Build-up is how much of their full rate that is: a pool climbs to ` +
-      `100% over ${t.ramp_weeks || 0} weeks from its first cut, so the early weeks ` +
+      `100% over several weeks from its first cut, so the early weeks ` +
       `are short even when the pool is sized correctly for the peak.</p>` +
       (on ? `<p class="pl-note">Showing ${scoped.length} of ${r.weeks.length} ` +
         `sticking weeks — ${esc(periodLabel())}.</p>` : "") +
@@ -3554,8 +3558,11 @@ table.pl-t tr.ls-arrive td:first-child{box-shadow:inset 3px 0 0 var(--violet)}
       (S.version ? ` · built on protocol <b>${esc(S.version)}</b>` : "") +
       (pr.protocol_status ? ` (${esc(pr.protocol_status)})` : "") +
       (stale
-        ? ' <span class="pill"><i class="dot2" style="background:var(--warning)"></i>' +
-          "protocol changed since this plan was built — regenerate to apply</span>"
+        ? ` <span class="pill" title="${esc(pr.protocol_note || (S.pg && S.pg.protocol_note) || "")}">` +
+          '<i class="dot2" style="background:var(--warning)"></i>' +
+          // The protocol, or the crop already standing, changed after the
+          // plan was drawn; the tooltip says which.
+          "out of date since this plan was built — regenerate to apply</span>"
         : "");
   }
 
@@ -3739,6 +3746,54 @@ table.pl-t tr.ls-arrive td:first-child{box-shadow:inset 3px 0 0 var(--violet)}
 
   const toast = (msg, bad) => frappe.show_alert(
     { message: msg, indicator: bad ? "red" : "green" }, bad ? 8 : 5);
+
+  // A pop-up that only tells you something. frappe.msgprint belongs to the desk
+  // bundle and a portal page does not load it, so a message the server wanted
+  // shown never reached anybody here.
+  function noticeModal({ title, html, okLabel }) {
+    const wrap = document.createElement("div");
+    wrap.className = "fm-back";
+    wrap.innerHTML = `<div class="fm-box" role="dialog" aria-modal="true" ` +
+      `aria-label="${esc(title)}"><div class="fm-head"><b>${esc(title)}</b>` +
+      `<button type="button" class="fm-x" aria-label="Close">&times;</button></div>` +
+      `<div class="fm-body">${html}</div>` +
+      `<div class="fm-foot"><button type="button" class="pl-btn primary fm-ok">` +
+      `${esc(okLabel || "Got it")}</button></div></div>`;
+    document.body.appendChild(wrap);
+    const close = () => wrap.remove();
+    wrap.querySelector(".fm-x").onclick = close;
+    wrap.querySelector(".fm-ok").onclick = close;
+    wrap.addEventListener("click", (e) => { if (e.target === wrap) close(); });
+    document.addEventListener("keydown", function esc3(e) {
+      if (e.key === "Escape") { close(); document.removeEventListener("keydown", esc3); }
+    });
+    wrap.querySelector(".fm-ok").focus();
+    return wrap;
+  }
+
+  // Crop the farm has given no uprooting date. The plan treats it as having no
+  // ending and keeps its beds held, which is a thing to say out loud: a planner
+  // reading a blank cell will take it for ground that is free.
+  function warnOpenEnded(pp) {
+    const rows = (pp && pp.open_ended) || [];
+    const key = (pp && pp.plan) || "";
+    if (!rows.length || S.openEndedFor === key) return;
+    S.openEndedFor = key;
+    const lines = rows.slice(0, 20).map((r) =>
+      `<div class="nm-row"><b>${esc(r.block || "no block")}</b> — ` +
+      `${num(r.beds)} beds, ${num(r.plants)} plants, planted ${fdate(r.planted)}` +
+      `${r.ref ? ` · ${esc(r.ref)}` : ""}</div>`).join("");
+    noticeModal({
+      title: rows.length === 1 ? "A crop with no uprooting date"
+                               : `${rows.length} crops with no uprooting date`,
+      html: `<p>Nobody has said when ${rows.length === 1 ? "this crop comes" : "these crops come"} out, ` +
+        `so the plan gives ${rows.length === 1 ? "it" : "them"} no ending: the beds stay held ` +
+        `until a date is recorded, and no new planting is placed on them.</p>` +
+        `<div class="nm-list">${lines}</div>` +
+        (rows.length > 20 ? `<p>…and ${rows.length - 20} more.</p>` : "") +
+        `<p>Give each one an uprooting date on its crop cycle, then generate the plan again.</p>`,
+    });
+  }
 
   // A portal page loads frappe-web.bundle, which has no frappe.ui.form.make_control,
   // so frappe.ui.Dialog can only render HTML here -- give it a field and it throws
@@ -4025,7 +4080,10 @@ table.pl-t tr.ls-arrive td:first-child{box-shadow:inset 3px 0 0 var(--violet)}
         const b = (c.blockers || [])[0] || {};
         const held = b.planting
           ? `held by ${esc(b.planting)} (${esc(b.status || "?")}${
-              b.in_ground ? ", in the ground" : ""})`
+              b.in_ground ? ", in the ground" : ""})` +
+            (b.open_ended
+              ? `<br>no uprooting date on it, so it holds the block with no end`
+              : "")
           : "held";
         return `<div class="bk-opt no"><span class="bk-b">${esc(shortBlock(c.block))}</span>` +
           `<span class="bk-m">${c.free_beds} of ${c.total_beds} free — needs ${beds}<br>` +
@@ -4041,7 +4099,7 @@ table.pl-t tr.ls-arrive td:first-child{box-shadow:inset 3px 0 0 var(--violet)}
         <h3 class="fm-h">Block for planting ${p.idx}</h3>
         <p class="fm-i">${beds} beds, stuck ${esc(p.sticking_week)}, planted ${
           fdate(p.planting_date)}, pinched ${p.pinch_date ? fdate(p.pinch_date) : "—"}, uprooted ${
-          fdate(p.uproot_date)}. It needs those beds for the whole of that.</p>
+          p.uproot_date ? fdate(p.uproot_date) : "—"}. It needs those beds for the whole of that.</p>
         <div class="fm-b">${opts}</div>
         <div class="fm-a">
           ${p.assigned ? '<button type="button" class="pl-btn" data-pick="">Leave unassigned</button>' : ""}
@@ -4068,15 +4126,26 @@ table.pl-t tr.ls-arrive td:first-child{box-shadow:inset 3px 0 0 var(--violet)}
   // The same check the desk form does before creating a plan: what it will cover, what
   // it will cost to buy, and what ground it needs.
   function createPlanFromChain() {
-    const demand = S.backChain.demand.name;
+    // S.chain is the register-to-plan chain; S.backChain is the HARVEST back
+    // chain and has no demand on it at all. Reading it here threw
+    // "cannot read properties of undefined" inside the click handler, so the
+    // Create production plan button did nothing at all, silently, on every
+    // variety -- the error never reached a toast because it was thrown before
+    // the first await.
+    const chain = S.chain;
+    if (!(chain && chain.demand && chain.demand.name)) {
+      toast("No demand register in scope, so there is nothing to plan from.", true);
+      return;
+    }
+    const demand = chain.demand.name;
     if (!S.farm) {
       toast("Choose a farm first. A plan is one farm's commitment: the demand is for " +
             "the variety, and which farm grows it decides the blocks and the protocol.",
             true);
       return;
     }
-    const season = S.season || (S.backChain.demand.horizon_start
-      ? +String(S.backChain.demand.horizon_start).slice(0, 4) : null);
+    const season = S.season || (chain.demand.horizon_start
+      ? +String(chain.demand.horizon_start).slice(0, 4) : null);
     run("plan_preview", { market_demand: demand, farm: S.farm,
                           season_start_year: season }, (p) => {
       const rows = [
@@ -4133,14 +4202,9 @@ table.pl-t tr.ls-arrive td:first-child{box-shadow:inset 3px 0 0 var(--violet)}
             if (pg && pg.error) {
               msg += ` ${pg.error}`;
             } else if (pg && pg.name) {
-              msg += ` Sourcing ${pg.name}: ${num(pg.tc_plants_required)} TC plants, ` +
-                `${num(pg.mother_plants_required)} mother plants`;
-              msg += pg.plants_short
-                ? `, but ${num(pg.plants_short)} plants cannot be stuck ` +
-                  `(${num(pg.stems_at_risk)} stems at risk).`
-                : `, all of it covered.`;
+              msg += ` Sourcing ${pg.name}.`;
             }
-            toast(msg, !!(pg && (pg.error || pg.plants_short)));
+            toast(msg, !!(pg && pg.error));
             refreshAfterWrite();
           });
         },
@@ -4246,10 +4310,14 @@ table.pl-t tr.ls-arrive td:first-child{box-shadow:inset 3px 0 0 var(--violet)}
       plan_procurement: ["Open the plan and use Actions \u2192 Plan Procurement", null],
     };
     $("ch-steps").innerHTML = '<div class="ch-flow">' + c.steps.map((st, i) => {
+      // A season that already has a plan still offers the action, labelled for
+      // what it will do: building another replaces the one there.
+      const label = st.next === "create_plan" && st.replaces
+        ? "Replace this plan" : (NEXT[st.next] || [])[0];
       const btn = st.next && NEXT[st.next]
         ? (NEXT[st.next][1]
-            ? `<button type="button" class="pl-btn primary" data-ch="${esc(NEXT[st.next][1])}">${esc(NEXT[st.next][0])}</button>`
-            : `<span class="bf-meta">${esc(NEXT[st.next][0])}</span>`)
+            ? `<button type="button" class="pl-btn primary" data-ch="${esc(NEXT[st.next][1])}">${esc(label)}</button>`
+            : `<span class="bf-meta">${esc(label)}</span>`)
         : "";
       return `<div class="ch-step${st.done ? " done" : ""}">` +
         `<div class="ch-k">${i + 1}. ${esc(st.label)}</div>` +
@@ -4282,6 +4350,14 @@ table.pl-t tr.ls-arrive td:first-child{box-shadow:inset 3px 0 0 var(--violet)}
     // Beds are rarely what runs out; blocks are, because a block holds one
     // planting for that planting's whole life.
     const notes = [];
+    // The multiplication the TC card worked out, where it has been loaded.
+    // This read a bare `q`, which is declared in renderPlanTab and not here,
+    // so renderChain threw ReferenceError the moment a plan existed -- the
+    // only branch that reaches it is guarded on c.space, which is null until
+    // there is a plan. loadChain caught it and rendered "q is not defined"
+    // where the chain belongs, which took the Create production plan button
+    // with it.
+    const q = (S.tc || {}).from_quantity;
     // The pool over the season, as the thing it is: a staircase down. A single
     // "37,000 cut off" total read as the whole pool thrown away, when what
     // happens is that it is held for the biggest week still ahead of it.
@@ -4330,9 +4406,6 @@ table.pl-t tr.ls-arrive td:first-child{box-shadow:inset 3px 0 0 var(--violet)}
     if (sp.below_minimum) {
       notes.push(`${num(sp.below_minimum)} plantings are below the protocol's minimum ` +
         `planting size.`);
-    }
-    if (c.propagation && c.propagation.schedule_warning) {
-      notes.push(esc(c.propagation.schedule_warning).replace(/\n/g, "<br>"));
     }
     $("ch-space-note").innerHTML = notes.length
       ? notes.map((n) => `<div class="pl-callout">${n}</div>`).join("") : "";
@@ -4385,7 +4458,7 @@ table.pl-t tr.ls-arrive td:first-child{box-shadow:inset 3px 0 0 var(--violet)}
     // 16,003" and a TC order date for seed. The heading and the tiles follow
     // the route; the step table below already names what is actually bought.
     const pool = tc.propagates !== false;
-    const msHead = document.querySelector('[data-pane="plan"] .pl-card:last-of-type h2');
+    const msHead = document.querySelector('#pn-more .pl-card:last-of-type h2');
     if (msHead) {
       msHead.textContent = pool ? "Motherstock check"
         : `What the order comes to — ${tc.entry_stage || "bought material"}`;
@@ -4524,7 +4597,12 @@ table.pl-t tr.ls-arrive td:first-child{box-shadow:inset 3px 0 0 var(--violet)}
       return;
     }
     const b = r.built, base = r.baseline;
+    // A crop whose route has no motherstock multiplies nothing: the lever had
+    // no effect and the gathering table answered every week with zero.
+    const mult = r.multiplies !== 0;
     const tcIn = $("wi-tc"), prIn = $("wi-prop");
+    const prLabel = prIn && prIn.closest("label");
+    if (prLabel) prLabel.style.display = mult ? "" : "none";
     if (tcIn && document.activeElement !== tcIn) tcIn.value = r.tc_qty || "";
     if (prIn && document.activeElement !== prIn) {
       prIn.value = (S.wiProp === null || S.wiProp === undefined)
@@ -4548,10 +4626,16 @@ table.pl-t tr.ls-arrive td:first-child{box-shadow:inset 3px 0 0 var(--violet)}
           `${delta >= 0 ? "+" : ""}${delta.toFixed(1)} points</b>.`
         : Math.abs(delta) < 0.05
           ? ` — the same as the plan on file.`
-          : ` at the plan's own order of ${num(r.tc_qty)} TC plants. The plan on file ` +
-            `claims <b>${base.coverage_pct.toFixed(1)}%</b>, which assumes every ` +
-            `planting gets its cuttings; counting the cuttings it is ` +
-            `<b style="color:var(--serious)">${delta.toFixed(1)} points</b> lower.`) +
+          // Lower OR higher: the sentence used to say "lower" either way, so a
+          // trial that beat the plan read as if it had fallen short of it.
+          : ` at the plan's own order of ${num(r.tc_qty)} ${
+              esc(r.entry_stage || "TC")} plants. The plan on file claims ` +
+            `<b>${base.coverage_pct.toFixed(1)}%</b>, ${
+              mult ? "which assumes every planting gets its cuttings; counting "
+                   + "the cuttings it is " : "and walked through week by week it is "
+            }<b style="color:var(${delta < 0 ? "--serious" : "--good"})">${
+              Math.abs(delta).toFixed(1)} points</b> ${
+              delta < 0 ? "lower" : "higher"}.`) +
       ` ${num(b.production_stems)} stems against ${num(b.demand_stems)} of demand, ` +
       `${num(b.unmet_stems)} short across ${num(b.weeks_in_deficit)} weeks.` +
       (changed
@@ -4576,7 +4660,7 @@ table.pl-t tr.ls-arrive td:first-child{box-shadow:inset 3px 0 0 var(--violet)}
       // is a rule and not a fault: "only 1 could be sent" over a line with
       // 32,900 spare cuttings a week said the material ran out, when what
       // happened is the protocol allows one multiplication and no more.
-      { k: "Multiply", v: `${r.multiplications ?? 0}`,
+      ...(r.multiplies === 0 ? [] : [{ k: "Multiply", v: `${r.multiplications ?? 0}`,
         m: (() => {
           const cap = r.max_multiplications ?? 4;
           const asked = r.multiplications ?? 0;
@@ -4591,7 +4675,7 @@ table.pl-t tr.ls-arrive td:first-child{box-shadow:inset 3px 0 0 var(--violet)}
       { k: "Generations", v: num(r.generations || b.generations),
         m: r.line_end_date ? `block cleared ${fdate(r.line_end_date)}` : "" },
       { k: "Planting weeks met", v: `${num(r.weeks_met)} / ${num(r.weeks_required)}`,
-        m: "by the cut, week for week" },
+        m: "by the cut, week for week" }]),
       { k: "Weeks changed", v: num(b.overrides || 0),
         m: b.overrides ? "your splits" : "none — the plan as sized" },
     ].map(tile).join("");
@@ -4599,10 +4683,16 @@ table.pl-t tr.ls-arrive td:first-child{box-shadow:inset 3px 0 0 var(--violet)}
     const rows = b.sticking.filter((x) => inPeriod(
       +x.label.slice(0, 4), +x.label.slice(6)));
     $("wi-body").innerHTML =
-      '<p class="pl-note">Click a <b>To field</b> figure to hold cuttings back that ' +
-      'week. The field is served first every week, ramp and all, so what you hold ' +
-      'back is what is left for building another generation. <b>Stuck</b> is what ' +
-      'the plan actually achieves that week once the cuttings are counted.</p>' +
+      (mult
+        ? '<p class="pl-note">Click a <b>To field</b> figure to hold cuttings back ' +
+          'that week. The field is served first every week, ramp and all, so what ' +
+          'you hold back is what is left for building another generation. ' +
+          '<b>Stuck</b> is what the plan actually achieves that week once the ' +
+          'cuttings are counted.</p>'
+        : `<p class="pl-note">${esc(r.entry_stage || "TC")} is bought and ` +
+          `planted on this route — nothing is multiplied here, so the only ` +
+          `lever is how many to buy. <b>Stuck</b> is what the order covers in ` +
+          `each sticking week.</p>`) +
       (periodOn() ? `<p class="pl-note">Showing ${rows.length} of ${b.sticking.length} ` +
         `sticking weeks — ${esc(periodLabel())}.</p>` : "") +
       (rows.length
@@ -4904,6 +4994,36 @@ table.pl-t tr.ls-arrive td:first-child{box-shadow:inset 3px 0 0 var(--violet)}
   // reading "Tubers (Own) + Roots", a column of roots nobody buys, and a note
   // about a Roots row the protocol does not have.
   const wayTwo = (m) => (!m || (m.ways || 0) < 2 ? null : m.secondary_stage || "Roots");
+  // Whether the second way in can be ordered at all. A Roots row with no
+  // "returns per plant at lift" cannot say how many roots a week needs, so the
+  // plants the split sends down it are plants nobody can buy.
+  const rootsOk = (m) => !wayTwo(m) || !!cintish(m && m.roots_sizeable);
+
+  // A seed is sown and germinates. Tissue culture is ordered, arrives and is
+  // rooted. A root comes out of store. The table said "sow" to all of them, so
+  // a crop with no seed in its route read "TC plants to sow" and lost them
+  // "germinating".
+  const RAISING = {
+    seed: { start: "Sow week", verb: "to sow", first: "Lost germinating",
+            head: "Seeds — order, sow, raise, plant", mid: "Raising",
+            arrive: "Sown" },
+    tc: { start: "Into rooting", verb: "to stick", first: "Lost rooting",
+          head: "Tissue culture — order, arrive, root, plant", mid: "Rooting",
+          arrive: "Arrives" },
+    root: { start: "Out of store", verb: "to plant", first: "Lost rooting",
+            head: "Roots — order, arrive, root, plant", mid: "Rooting",
+            arrive: "Arrives" },
+    cutting: { start: "Stuck in week", verb: "to stick", first: "Lost rooting",
+               head: "Cuttings — order, stick, root, plant", mid: "Rooting",
+               arrive: "Stuck" },
+  };
+  const raising = (m) => {
+    const s = String((m && m.primary_stage) || "").toLowerCase();
+    if (s.indexOf("seed") >= 0) return RAISING.seed;
+    if (s.indexOf("root") >= 0 || s.indexOf("tuber") >= 0) return RAISING.root;
+    if (s.indexOf("cutting") >= 0 || s.indexOf("plug") >= 0) return RAISING.cutting;
+    return RAISING.tc;
+  };
 
   // Who raises what arrives, chosen here rather than a document away. Opens on
   // what is already chosen -- a chooser that opens blank over an allocation
@@ -4927,7 +5047,17 @@ table.pl-t tr.ls-arrive td:first-child{box-shadow:inset 3px 0 0 var(--violet)}
     if (!host) {
       host = document.createElement("div");
       host.id = "tc-raise";
-      $("tc-note").prepend(host);
+      // Directly under the button that opens it. It used to be prepended into
+      // the notes, a screenful below the card head, so pressing the button
+      // changed nothing a reader could see and the chooser was reported as
+      // not working.
+      const tiles = $("tc-tiles");
+      if (tiles && tiles.parentElement) {
+        tiles.parentElement.insertBefore(host, tiles);
+      } else {
+        $("tc-note").prepend(host);
+      }
+      host.scrollIntoView({ behavior: "smooth", block: "center" });
     }
     const units = r.units || [], props = r.propagators || [];
     const ways = r.ways && r.ways.length ? r.ways : [""];
@@ -5075,7 +5205,11 @@ table.pl-t tr.ls-arrive td:first-child{box-shadow:inset 3px 0 0 var(--violet)}
     // order nobody placed.
     const one = wayOne(m), two = wayTwo(m);
     const tiles = [
-      { k: "Plants needed", v: num(m.plants_total), m: "for the whole season" },
+      // What goes in the ground, not what is left standing in it. The two are
+      // the same only where a protocol states no establishment loss, and the
+      // planting plan counts the same way.
+      { k: "Plants to plant", v: num(m.plants_to_plant_total || m.plants_total),
+        m: `${num(m.plants_total)} standing once established` },
       // Units to buy, and the plants they are bought to stand up. The two part
       // company the moment a protocol states a loss -- 2,120,000 seeds for
       // 1,187,200 plants at 80% rooting by 70% establishment -- and the tile
@@ -5238,19 +5372,40 @@ table.pl-t tr.ls-arrive td:first-child{box-shadow:inset 3px 0 0 var(--violet)}
     // consignments that are hardened and lifted; roots are one delivery into a
     // coldroom that is drawn down. Each gets its own block, in the order the
     // work happens, and the plants they both produce meet in the third.
+    renderBought(m);
     renderRoots(m);
 
-    wk.innerHTML =
-      // Why that many, before how many a week. The tiles say what to buy and
-      // the table says when; neither says how an order got bigger than the
-      // planting, and that is the first thing anyone checking it asks. The two
-      // rungs that answer it are marked, because the grower wants what goes in
-      // the ground and the buyer wants what is ordered.
-      renderLadder(m) +
+    // Why that many, before how many a week. The tiles say what to buy and
+    // the table says when; neither says how an order got bigger than the
+    // planting, and that is the first thing anyone checking it asks. The two
+    // rungs that answer it are marked, because the grower wants what goes in
+    // the ground and the buyer wants what is ordered.
+    wk.innerHTML = renderLadder(m);
+
+    // The planting table is the last word on the page: it reads the suppliers
+    // and cycles agreed below it, so it belongs after them rather than above.
+    const pw = $("tc-planting") || wk;
+    pw.innerHTML =
       `<div class="text-muted small" style="text-transform:uppercase;` +
-      `letter-spacing:.05em;margin:10px 0 4px">What to sell, what to buy, ` +
-      `what to plant, what stands — ` + (wayTwo(m) ? "both ways in, " : "") +
-      `week by week</div>` +
+      `letter-spacing:.05em;margin:10px 0 4px">Every planting: what to buy, ` +
+      `what to plant, what stands` + (wayTwo(m) ? ", both ways in" : "") +
+      `</div>` +
+      // One row is one PLANTING, not one harvest week. The stems columns are
+      // what that planting cuts over its whole life -- it cuts nothing in the
+      // week it goes in the ground. The week-by-week match against demand is
+      // the production plan's own table, and saying so here stops this one
+      // being read as it.
+      `<p class="pl-note" style="margin:0 0 6px">A row is a planting, and its ` +
+      `stems are the rate it cuts at inside this plan's weeks — a week's ` +
+      `stems and its best week, not a lifetime figure. ` +
+      ((m.lift_only_weeks || []).length
+        ? `Shaded rows are later lifts — ${num((m.lift_only_weeks || []).reduce(
+            (a, r) => a + (Number(r.plants) || 0), 0))} plants in ${
+            (m.lift_only_weeks || []).length} weeks, counted from the first ` +
+          `lift. `
+        : "") +
+      `How the season's weeks add up against demand is on the Production ` +
+      `Plan tab.</p>` +
       // The week read left to right as the crop meets it: what has to be
       // bought, what is left after each loss, and what finally goes in the
       // ground. The column under the name of the thing bought used to hold the
@@ -5260,21 +5415,22 @@ table.pl-t tr.ls-arrive td:first-child{box-shadow:inset 3px 0 0 var(--violet)}
       // the seed goes in the tray and the week what it becomes reaches the
       // field. The old first column was the planting date in long form beside
       // the same week in ISO -- one date written twice.
-      `<table class="pl-t"><thead><tr><th>Sow week</th><th>Planting week</th>` +
+      `<table class="pl-t"><thead><tr><th>${esc(raising(m).start)}</th>` +
+      `<th>Planting week</th>` +
       // The harvest end of the chain comes first, because it is the answer to
       // "why plant more than we need": a stem that fails grading was still
       // grown, and the plants had to be standing to grow it.
-      `<th class="n">Stems wanted</th>` +
-      (m.grading_reject_pct
-        ? `<th class="n">Lost grading ${m.grading_reject_pct}%</th>` +
-          `<th class="n">Stems to cut</th>` : "") +
+      `<th>First cut</th>` +
+      // A week's stems, not a lifetime total: these are the figures the
+      // Production Plan sheet adds up against the week's demand.
+      `<th class="n">Stems a week</th>` +
       // Not "Plants needed": that is Plants standing, further along the same
       // row, and a column cannot be two things.
       // Bought once or in batches; SOWN week by week. What a week carries is
       // the sowing, which is why the sow week now sits beside it.
-      `<th class="n">${esc(wayOne(m))} to sow</th>` +
+      `<th class="n">${esc(wayOne(m))} ${esc(raising(m).verb)}</th>` +
       (m.tc_first_loss_pct && m.tc_first_loss_pct < 100
-        ? `<th class="n">Lost germinating ` +
+        ? `<th class="n">${esc(raising(m).first)} ` +
           `${(100 - m.tc_first_loss_pct).toFixed(0)}%</th>` : "") +
       (m.tc_first_loss_pct ? `<th class="n">To plant</th>` : "") +
       (m.tc_second_loss_pct && m.tc_second_loss_pct < 100
@@ -5284,16 +5440,36 @@ table.pl-t tr.ls-arrive td:first-child{box-shadow:inset 3px 0 0 var(--violet)}
       (wayTwo(m) ? `<th class="n">From ${esc(wayTwo(m).toLowerCase())}</th>` : "") +
       `<th class="n">Total</th><th class="n">Variance</th>` +
       `</tr></thead><tbody>` +
+      // A later lift lands in a week that starts no planting of its own, so it
+      // gets no row here. Shown under the consignment it comes from, because
+      // those plants are still going in the ground and still cutting.
       (m.weeks || []).map((w) => {
-        const got = cintish(w.by_tc) + cintish(w.by_roots);
+        const trailing = (m.lift_only_weeks || []).filter((r) => r.after === w.week_iso);
+        const extra = trailing.map((r) =>
+          `<tr style="background:var(--surface-2,#fafafa)">` +
+          `<td class="text-muted">—</td>` +
+          `<td class="text-muted">${esc(r.week_iso)}</td>` +
+          // First cut, stems a week, the units column and every loss column
+          // between them: the label stands in for all of it. Counted rather
+          // than guessed, because a column was added and taken away since and
+          // the row fell out of line with its own header.
+          `<td colspan="${3 + (m.tc_first_loss_pct && m.tc_first_loss_pct < 100 ? 1 : 0) +
+             (m.tc_first_loss_pct ? 1 : 0) +
+             (m.tc_second_loss_pct && m.tc_second_loss_pct < 100 ? 1 : 0)
+           }" class="text-muted">` +
+          `lift ${r.from.map((x) => x.lift).join("/")} of ${esc(w.week_iso)} · ${
+            r.from.map((x) => `${x.share_pct}%`).join(" + ")}</td>` +
+          `<td class="n">${num(r.plants)}</td>` +
+          (wayTwo(m) ? `<td class="n">—</td>` : "") +
+          `<td class="n">${num(r.plants)}</td><td class="n">—</td></tr>`).join("");
+        // Plants the split sends down a way that cannot be sized are plants
+        // nobody can order, so they do not count as covered.
+        const got = cintish(w.by_tc) + (rootsOk(m) ? cintish(w.by_roots) : 0);
         const v = got - cintish(w.plants);
         return `<tr><td>${esc(w.sow_iso || "")}</td>` +
           `<td class="text-muted">${esc(w.week_iso || "")}</td>` +
-          `<td class="n">${w.stems_saleable ? num(w.stems_saleable) : ""}</td>` +
-          (m.grading_reject_pct
-            ? `<td class="n" style="color:var(--critical)">` +
-              `${w.stems_lost_grading ? "−" + num(w.stems_lost_grading) : ""}</td>` +
-              `<td class="n">${w.stems_cut ? num(w.stems_cut) : ""}</td>` : "") +
+          `<td class="text-muted">${esc(w.first_cut_iso || "")}</td>` +
+          `<td class="n">${w.stems_avg_week ? num(w.stems_avg_week) : ""}</td>` +
           `<td class="n">${w.units_tc ? num(w.units_tc) : ""}</td>` +
           (m.tc_first_loss_pct && m.tc_first_loss_pct < 100
             ? `<td class="n" style="color:var(--critical)">` +
@@ -5306,17 +5482,15 @@ table.pl-t tr.ls-arrive td:first-child{box-shadow:inset 3px 0 0 var(--violet)}
               `${w.lost_establishing_tc ? "−" + num(w.lost_establishing_tc) : ""}</td>`
             : "") +
           `<td class="n">${w.by_tc ? num(w.by_tc) : ""}</td>` +
-          (wayTwo(m) ? `<td class="n">${w.by_roots ? num(w.by_roots) : ""}</td>` : "") +
+          (wayTwo(m)
+            ? `<td class="n"${rootsOk(m) ? "" : ' style="color:var(--critical)"'}>` +
+              `${w.by_roots ? num(w.by_roots) : ""}</td>` : "") +
           `<td class="n">${num(got)}</td>` +
           `<td class="n"${v < 0 ? ' style="color:var(--critical)"' : ""}>` +
-          `${v > 0 ? "+" : ""}${v ? num(v) : "—"}</td></tr>`;
+          `${v > 0 ? "+" : ""}${v ? num(v) : "—"}</td></tr>` + extra;
       }).join("") +
-      `<tfoot><tr><th colspan="2">Season</th>` +
-      `<th class="n">${num(m.stems_saleable_total)}</th>` +
-      (m.grading_reject_pct
-        ? `<th class="n" style="color:var(--critical)">` +
-          `−${num(m.stems_lost_grading_total)}</th>` +
-          `<th class="n">${num(m.stems_cut_total)}</th>` : "") +
+      `<tfoot><tr><th colspan="3">Season</th>` +
+      `<th></th>` +
       `<th class="n">${num(m.tc_units_total)}</th>` +
       (m.tc_first_loss_pct && m.tc_first_loss_pct < 100
         ? `<th class="n" style="color:var(--critical)">` +
@@ -5327,7 +5501,13 @@ table.pl-t tr.ls-arrive td:first-child{box-shadow:inset 3px 0 0 var(--violet)}
         ? `<th class="n" style="color:var(--critical)">` +
           `−${num(m.tc_lost_establishing_total)}</th>` : "") +
       `<th class="n">${num(m.tc_total)}</th>` +
-      (wayTwo(m) ? `<th class="n">${num(m.roots_total)}</th>` : "") +
+      (wayTwo(m)
+        ? `<th class="n"${rootsOk(m) ? "" : ' style="color:var(--critical)"'}>` +
+          // The plants that come off the roots, which is what this column is.
+          // It held roots_total -- a count of roots under a column of plants,
+          // and zero whenever the roots could not be sized at all.
+          `${num((m.weeks || []).reduce((a, w) => a + cintish(w.by_roots), 0))}` +
+          `</th>` : "") +
       `<th colspan="2"></th></tr></tfoot>` +
       `</tbody></table>`;
 
@@ -5400,15 +5580,14 @@ table.pl-t tr.ls-arrive td:first-child{box-shadow:inset 3px 0 0 var(--violet)}
         (first
           ? `<td rowspan="${b.lifts.length}" style="vertical-align:top"><b>${i + 1}</b></td>` +
             `<td rowspan="${b.lifts.length}" style="vertical-align:top">` +
-            `${fdate(b.out_of_store)}<br><span class="text-muted">${esc(b.out_iso)}</span></td>` +
+            `${esc(b.out_iso)}</td>` +
             `<td rowspan="${b.lifts.length}" class="n" style="vertical-align:top">` +
             `${num(b.plant_roots || b.roots)}</td>` +
             `<td rowspan="${b.lifts.length}" class="n" style="vertical-align:top">` +
             `${num(b.cuttings || 0)}</td>`
           : "") +
         `<td class="n text-muted">${L.lift_no}</td>` +
-        `<td>${fdate(L.on)}</td>` +
-        `<td class="text-muted">${esc(L.on_iso)}</td>` +
+        `<td>${esc(L.on_iso)}</td>` +
         `<td class="n text-muted">${L.weeks_after}</td>` +
         `<td class="n text-muted">${(+L.share_pct || 0).toFixed(0)}%</td>` +
         `<td class="n">${num(L.asked)}</td>` +
@@ -5423,7 +5602,7 @@ table.pl-t tr.ls-arrive td:first-child{box-shadow:inset 3px 0 0 var(--violet)}
       `letter-spacing:.05em;margin:14px 0 4px">Roots — out of the coldroom, ` +
       `lifted to demand</div>` +
       `<p class="pl-note"><b>${num(ro.roots)} plant roots</b> · ordered ` +
-      `${fdate(ro.week)} · in store ${fdate(ro.arrives)} (${m.root_lead_weeks} wk lead) ` +
+      `${esc(ro.week_iso)} · in store ${esc(ro.arrives_iso)} (${m.root_lead_weeks} wk lead) ` +
       `· ${batches.length} withdrawal${batches.length === 1 ? "" : "s"} · ` +
       `${m.returns_per_plant} cuttings a root · ` +
       `${(batches[0] && batches[0].lifts || []).length} lifts · ${num(wanted)} plants wanted` +
@@ -5432,7 +5611,7 @@ table.pl-t tr.ls-arrive td:first-child{box-shadow:inset 3px 0 0 var(--violet)}
       `<table class="pl-t"><thead><tr>` +
       `<th class="n">#</th><th>Out of coldroom</th>` +
       `<th class="n">Plant roots</th><th class="n">Cuttings</th>` +
-      `<th class="n">Lift</th><th>Lifted on</th><th>Week</th>` +
+      `<th class="n">Lift</th><th>Lifted</th>` +
       `<th class="n">Age</th><th class="n">Share</th>` +
       `<th class="n">Wanted</th><th class="n">Lifted</th><th class="n">Late</th>` +
       `<th>Weeks it covers</th>` +
@@ -5479,6 +5658,250 @@ table.pl-t tr.ls-arrive td:first-child{box-shadow:inset 3px 0 0 var(--violet)}
       `<div class="pl-lads">${L.groups.map(table).join("")}</div>`;
   }
 
+  // The roots block has always said when roots are ordered, when they arrive
+  // and when the plants they become are planted. The way everything else comes
+  // in -- tissue culture, seed, cuttings -- had no such block: it was columns
+  // inside the week table and nothing said when a consignment was ordered or
+  // when it landed. Same shape, same questions answered.
+  // One row per consignment and the house that brings it. Where the supply is
+  // agreed this is what was agreed; where it is not, it is what the protocol's
+  // houses and their cycles would bring, from the same function the supply card
+  // uses -- so the two cards cannot show one plan two schedules.
+  function boughtByHouse(m, cons) {
+    const one = wayOne(m);
+    const rows = cons.rows || [];
+    const agreed = cons.source === "agreed";
+    const lifted = rows.some((x) => (x.lifts || []).length > 1);
+    const totUnits = rows.reduce((a, x) => a + cintish(x.units), 0);
+    const totPlants = rows.reduce((a, x) => a + cintish(x.plants), 0);
+    const gone = rows.filter((x) => x.order_passed);
+    const goneUnits = gone.reduce((a, x) => a + cintish(x.units), 0);
+    const firstOpen = rows.find((x) => !x.order_passed);
+    const houses = cons.houses || [];
+    const who = houses.length
+      ? houses.map((h) => `${esc(h.supplier || "a supplier not yet named")}` +
+          ` — every ${h.cycle_weeks} wk, ${h.lead_weeks} wk notice,` +
+          ` ${h.share_pct}%`).join("  ·  ")
+      : "";
+    const warn = gone.length
+      ? `<div style="margin:8px 0;padding:8px 12px;border-radius:6px;` +
+        `border:1px solid #f5c6cb;background:#fdf3f4">` +
+        `<b>${gone.length} of ${rows.length} consignment${
+          rows.length === 1 ? "" : "s"} can no longer be ordered</b> ` +
+        `<span class="text-muted">— ${num(goneUnits)} ${esc(one.toLowerCase())}, ` +
+        `${Math.round((goneUnits / (totUnits || 1)) * 100)}% of the season.` +
+        (firstOpen
+          ? ` The first still open to buy is ${esc(firstOpen.order_iso)}, landing ` +
+            `${esc(firstOpen.lands_iso)}.`
+          : ` None of this schedule can still be bought.`) +
+        `</span></div>`
+      : "";
+    // A proposed schedule has no rows to write to, so it reads as text and
+    // says where to change it. An agreed one is the plan's own consignments,
+    // and which house brings a drop can change without re-agreeing the rhythm.
+    const choices = Array.from(new Set(
+      (cons.houses || []).map((h) => h.supplier).filter(Boolean)));
+    function houseCell(x) {
+      if (!x.row) return esc(x.supplier || "not yet named");
+      const opts = Array.from(new Set([x.supplier].concat(choices).filter(Boolean)));
+      return `<select class="cons-sup" data-row="${esc(x.row)}">` +
+        opts.map((o) =>
+          `<option${o === x.supplier ? " selected" : ""}>${esc(o)}</option>`).join("") +
+        `</select>`;
+    }
+    const body = rows.map((x) => {
+      const lifts = x.lifts || [];
+      const span = lifted && lifts.length ? lifts.length : 1;
+      const head =
+        `<tr><td class="n text-muted" rowspan="${span}">${x.no}</td>` +
+        `<td rowspan="${span}">${houseCell(x)}</td>` +
+        `<td class="n text-muted" rowspan="${span}">${x.cycle_no || ""}</td>` +
+        `<td rowspan="${span}">${esc(x.order_iso || "")}${
+          x.order_passed ? ' <span class="text-muted">passed</span>' : ""}</td>` +
+        `<td rowspan="${span}">${esc(x.lands_iso || "")}</td>` +
+        `<td class="n" rowspan="${span}">${num(x.units)}</td>` +
+        `<td class="text-muted" rowspan="${span}">${esc(x.covers_to || "")}</td>`;
+      if (!lifted || !lifts.length) {
+        return head + `<td class="n">${num(x.plants)}</td></tr>`;
+      }
+      return lifts.map((l, i) =>
+        (i ? "<tr>" : head) +
+        `<td class="n text-muted">${l.lift_no}</td>` +
+        `<td class="n text-muted">${l.share_pct}%</td>` +
+        `<td>${esc(l.week || l.week_iso || "")}</td>` +
+        `<td class="n">${num(l.plants)}</td></tr>`).join("");
+    }).join("");
+    return `<div class="text-muted small" style="text-transform:uppercase;` +
+      `letter-spacing:.05em;margin:14px 0 4px">` +
+      `${agreed ? "The supply agreed for this plan" : "What the protocol's suppliers would bring"}` +
+      `</div>` + warn +
+      `<p class="pl-note"><b>${num(totUnits)} ${esc(one.toLowerCase())} over ` +
+      `${rows.length} consignment${rows.length === 1 ? "" : "s"}</b>, ` +
+      `${num(totPlants)} plants.` +
+      (who ? ` ${who}.` : "") +
+      (agreed
+        ? " This is what was agreed on the supply card; change it there."
+        : " Nothing is agreed yet — these are the protocol's own suppliers and" +
+          " cycles. Agree them on the supply card to make them the plan's.") +
+      `</p>` +
+      `<table class="pl-t"><thead><tr>` +
+      `<th class="n">#</th><th>Supplier</th><th class="n">Cycle</th>` +
+      `<th>Ordered</th><th>Lands</th><th class="n">${esc(one)}</th>` +
+      `<th>Covers to</th>` +
+      (lifted ? `<th class="n">Lift</th><th class="n">Share</th><th>Hands over</th>` : "") +
+      `<th class="n">Plants</th>` +
+      `</tr></thead><tbody>${body}</tbody>` +
+      `<tfoot><tr><th colspan="5">Season</th>` +
+      `<th class="n">${num(totUnits)}</th><th></th>` +
+      (lifted ? `<th colspan="3"></th>` : "") +
+      `<th class="n">${num(totPlants)}</th></tr></tfoot></table>`;
+  }
+
+  function renderBought(m) {
+    const box = $("tc-buy-plan");
+    if (!box) return;
+    // The deliveries and what each plants are on the Plan page now, where they
+    // can be changed; this page no longer repeats them.
+    box.innerHTML = "";
+    return;
+    const rows = (m.weeks || []).filter((w) => cintish(w.units_tc) || cintish(w.by_tc));
+    // A pool crop buys its tissue culture once to raise mothers; the motherstock
+    // card above says when. A weekly consignment table would state a second,
+    // different order for the same crop.
+    if (cintish(m.cut_from_own_stock) || !rows.length
+        || !(m.tc_order_schedule || []).length) { box.innerHTML = ""; return; }
+    const r = raising(m), one = wayOne(m);
+    const lead = cintish(m.tc_lead_weeks), grow = cintish(m.tc_weeks_to_ground);
+    // The schedule the farm buys on, read off the plan: who brings each
+    // consignment, on that house's own cycle. The table underneath this one
+    // drew a consignment per PLANTING week, which is not a schedule anybody
+    // orders against -- a house comes on its rhythm and what it brings covers
+    // the weeks until it comes again.
+    const cons = m.consignments || {};
+    if ((cons.rows || []).length) { box.innerHTML = boughtByHouse(m, cons); return; }
+    // The route cannot always say what one unit becomes, and then the season
+    // total comes back empty while the weeks still carry units. Add them up.
+    const totUnits = cintish(m.tc_units_total)
+      || rows.reduce((a, w) => a + cintish(w.units_tc), 0);
+    const totPlants = cintish(m.tc_total)
+      || rows.reduce((a, w) => a + cintish(w.by_tc), 0);
+    const totToPlant = cintish(m.tc_to_plant_total)
+      || rows.reduce((a, w) => a + cintish(w.to_plant_tc), 0) || totPlants;
+    // How the protocol says a consignment is handed over. One wave is the
+    // ordinary case and reads as it always did; two or more is a lift
+    // profile, and then every consignment is shown lift by lift, because
+    // "90% at seven weeks, the rest at eight" is a different plan from
+    // "all of it at eight".
+    const prof = m.lift_profile || [];
+    const lifted = prof.length > 1;
+    const profText = prof.map((x) =>
+      `${x.share_pct}% at ${x.weeks_after}w`).join(" · ");
+    // Before anything else: how much of this schedule is still buyable. An
+    // order week that has gone cannot be placed, and a card that opens with
+    // "403,564 tc over 16 consignments" reads like it can.
+    const gone = rows.filter((w) => w.order_passed);
+    const goneUnits = gone.reduce((a, w) => a + cintish(w.units_tc), 0);
+    const firstOpen = rows.find((w) => !w.order_passed);
+    const warn = gone.length
+      ? `<div style="margin:8px 0;padding:8px 12px;border-radius:6px;` +
+        `border:1px solid #f5c6cb;background:#fdf3f4">` +
+        `<b>${gone.length} of ${rows.length} consignment${
+          rows.length === 1 ? "" : "s"} can no longer be ordered</b> ` +
+        `<span class="text-muted">— ${num(goneUnits)} ${esc(one.toLowerCase())}, ` +
+        `${Math.round((goneUnits / (totUnits || 1)) * 100)}% of the season. ` +
+        `Their order weeks ran from ${esc(rows[0].tc_order_iso || "")} to ${
+          esc(gone[gone.length - 1].tc_order_iso || "")}. ` +
+        (firstOpen
+          ? `The first week still open to buy is ${esc(firstOpen.tc_order_iso)}, ` +
+            `for planting in ${esc(firstOpen.week_iso)}.`
+          : `No week of this schedule can still be bought — the plan has to be ` +
+            `rebuilt on weeks that are still ahead.`) +
+        `</span></div>`
+      : "";
+    box.innerHTML =
+      `<div class="text-muted small" style="text-transform:uppercase;` +
+      `letter-spacing:.05em;margin:14px 0 4px">${esc(r.head)}</div>` +
+      warn +
+      `<p class="pl-note"><b>${num(totUnits)} ${esc(one.toLowerCase())} ` +
+      `over ${rows.length} consignment${rows.length === 1 ? "" : "s"}.</b> ` +
+      `Each ordered ${lead} week${lead === 1 ? "" : "s"} before it lands and ` +
+      `${cintish(m.first_lift_weeks) || grow} week${
+        (cintish(m.first_lift_weeks) || grow) === 1 ? "" : "s"} before the field ` +
+      `wants the plants, so an order week is ${
+        lead + (cintish(m.first_lift_weeks) || grow)} weeks ahead of its planting.` +
+      (lifted
+        ? ` Handed over in ${prof.length} lifts — ${esc(profText)} — so the ` +
+          `planting week is the first lift and the rest follows it.`
+        : "") + `</p>` +
+      `<table class="pl-t"><thead><tr>` +
+      `<th class="n">#</th><th>Ordered</th>` +
+      `<th>${esc(r.arrive)}</th><th class="n">${esc(one)}</th>` +
+      (lifted
+        ? `<th class="n">Lift</th><th class="n">Share</th><th>Hands over</th>` +
+          `<th class="n">To plant</th>`
+        : `<th class="n">${esc(r.mid)}</th><th>Planted</th>` +
+          // What goes in the ground, then what is left of it once established.
+          // The column used to carry the standing figure alone, so the table
+          // footed to 704,520 under a tile reading "741,600".
+          `<th class="n">To plant</th><th class="n">Standing</th>`) +
+      `</tr></thead><tbody>` +
+      (lifted ? liftRows(rows) : rows.map((w, i) =>
+        `<tr><td class="n text-muted">${i + 1}</td>` +
+        `<td>${esc(w.tc_order_iso || "")}</td>` +
+        `<td>${esc(w.sow_iso || "")}</td>` +
+        `<td class="n">${num(w.units_tc)}</td>` +
+        `<td class="n text-muted">${grow} wk</td>` +
+        `<td>${esc(w.week_iso || "")}</td>` +
+        `<td class="n">${num(w.to_plant_tc || w.by_tc)}</td>` +
+        `<td class="n text-muted">${num(w.by_tc)}</td></tr>`).join("")) +
+      `<tfoot><tr><th colspan="3">Season</th>` +
+      `<th class="n">${num(totUnits)}</th>` +
+      (lifted ? `<th colspan="3"></th>` : `<th></th><th></th>`) +
+      `<th class="n">${num(totToPlant)}</th>` +
+      (lifted ? "" : `<th class="n text-muted">${num(totPlants)}</th>`) +
+      `</tr></tfoot>` +
+      `</tbody></table>`;
+  }
+
+  // One row per lift, with the consignment's own cells spanning them. The
+  // week a lift hands over is the week those plants can actually be planted,
+  // which is the whole point of stating a lift profile.
+  function liftRows(rows) {
+    return rows.map((w, i) => {
+      const ls = (w.lifts || []);
+      // A week that has already gone cannot be ordered in. Marked here, so a
+      // schedule made of past weeks does not read like one that can be bought.
+      const late = (x) => (x.order_passed
+        ? ` <span style="color:var(--critical)">passed</span>` : "");
+      if (!ls.length) {
+        return `<tr><td class="n text-muted">${i + 1}</td>` +
+          `<td>${esc(w.tc_order_iso || "")}${late(w)}</td>` +
+          `<td>${esc(w.sow_iso || "")}</td>` +
+          `<td class="n">${num(w.units_tc)}</td>` +
+          `<td colspan="3" class="text-muted">no lift stated</td>` +
+          `<td class="n">${num(w.to_plant_tc || w.by_tc)}</td></tr>`;
+      }
+      return ls.map((L, j) =>
+        `<tr${j ? "" : ' style="border-top:2px solid var(--border)"'}>` +
+        (j ? "" :
+          `<td class="n text-muted" rowspan="${ls.length}" ` +
+          `style="vertical-align:top">${i + 1}</td>` +
+          `<td rowspan="${ls.length}" style="vertical-align:top">` +
+          `${esc(w.tc_order_iso || "")}${late(w)}</td>` +
+          `<td rowspan="${ls.length}" style="vertical-align:top">` +
+          `${esc(w.sow_iso || "")}</td>` +
+          `<td class="n" rowspan="${ls.length}" style="vertical-align:top">` +
+          `${num(w.units_tc)}</td>`) +
+        `<td class="n text-muted">${L.lift}</td>` +
+        `<td class="n text-muted">${L.share_pct}%</td>` +
+        `<td>${esc(L.ready_iso || "")}` +
+        (L.ready_iso && w.week_iso && L.ready_iso !== w.week_iso
+          ? ` <span style="color:var(--warning)">after the planting week</span>`
+          : "") + `</td>` +
+        `<td class="n">${num(L.plants)}</td></tr>`).join("");
+    }).join("");
+  }
+
   function renderRoots(m) {
     // NOT "tc-roots": that id is the Roots quantity box at the top of the card,
     // and writing a table into it would have replaced the input somebody types
@@ -5502,27 +5925,24 @@ table.pl-t tr.ls-arrive td:first-child{box-shadow:inset 3px 0 0 var(--violet)}
       `letter-spacing:.05em;margin:14px 0 4px">Roots — receive once, root in ` +
       `batches, deliver</div>` +
       `<p class="pl-note"><b>${num(ro.roots)} roots, one order.</b> Placed ` +
-      `${fdate(ro.week)} (${esc(ro.week_iso)}), in store by ` +
-      `${fdate(ro.arrives)} (${esc(ro.arrives_iso)}) — ` +
+      `${esc(ro.week_iso)}, in store by ${esc(ro.arrives_iso)} — ` +
       `${m.root_lead_weeks} weeks of lead. Then drawn out over ` +
       `${ro.withdrawals} week${ro.withdrawals === 1 ? "" : "s"}, each ` +
       `withdrawal ${m.root_weeks_to_ground} weeks before its plants are ` +
       `wanted, so they reach the field with the tissue culture. One root ` +
       `becomes ${m.returns_per_plant} plants.</p>` +
       `<table class="pl-t"><thead><tr>` +
-      `<th class="n">#</th><th>Out of store</th><th>Week</th>` +
+      `<th class="n">#</th><th>Out of store</th>` +
       `<th class="n">Roots</th><th class="n">Rooting</th>` +
-      `<th>Plants ready</th><th>Week</th><th class="n">Plants</th>` +
+      `<th>Plants ready</th><th class="n">Plants</th>` +
       `</tr></thead><tbody>` +
       pulls.map((r, i) => {
         const w = byWeek[r.week] || {};
         return `<tr><td class="n text-muted">${i + 1}</td>` +
-          `<td>${fdate(r.week)}</td>` +
-          `<td class="text-muted">${esc(r.week_iso)}</td>` +
+          `<td>${esc(r.week_iso)}</td>` +
           `<td class="n">${num(r.roots)}</td>` +
           `<td class="n text-muted">${m.root_weeks_to_ground} wk</td>` +
-          `<td>${fdate(w.week)}</td>` +
-          `<td class="text-muted">${esc(w.week_iso || "")}</td>` +
+          `<td>${esc(w.week_iso || "")}</td>` +
           `<td class="n">${num(w.by_roots)}</td></tr>`;
       }).join("") + `</tbody></table>`;
   }
@@ -5564,7 +5984,13 @@ table.pl-t tr.ls-arrive td:first-child{box-shadow:inset 3px 0 0 var(--violet)}
         if (x.ok && x.result && x.result.name) toast(`${x.step}: ${x.result.name}`);
         if (!x.ok) toast(`${x.step}: ${x.error}`, true);
       });
-      return loadTc(null);
+      // The supply, the deliveries and the planting table are all sized from
+      // the quantity just agreed, so they are redrawn rather than left saying
+      // what the last one came to.
+      return loadTc(null)
+        .then(() => runSupply())
+        .then(() => loadProcurement())
+        .catch(() => {});
     }).catch((e) => toast(esc(e.message || String(e)), true));
   }
 
@@ -6020,6 +6446,34 @@ table.pl-t tr.ls-arrive td:first-child{box-shadow:inset 3px 0 0 var(--violet)}
         : "";
     }
 
+    // Why we multiply at all, said in TC plants rather than in cycles. A
+    // motherstock crop is cheap because the pool is grown, not bought, and
+    // nothing on this card used to say so.
+    const sv = t.multiplying_saves;
+    // Its own box: the note below is written by the card itself, and two
+    // writers on one element means whichever runs last wins.
+    let noteBox = $("tc-saves");
+    if (!noteBox && $("tc-note")) {
+      noteBox = document.createElement("div");
+      noteBox.id = "tc-saves";
+      $("tc-note").parentNode.insertBefore(noteBox, $("tc-note"));
+    }
+    if (noteBox && sv && sv.tc_saved) {
+      noteBox.innerHTML =
+        `<p class="pl-note"><b>Multiplying ${sv.multiplications} time${
+          sv.multiplications === 1 ? "" : "s"} buys ${num(sv.tc_with_multiplying)} ` +
+        `TC instead of ${num(sv.tc_without_multiplying)}</b> — ${
+          num(sv.tc_saved)} fewer, ${sv.times_fewer}× less, for the same ` +
+        `cuttings. The price is time: order by ${esc(sv.order_by_with || "")} ` +
+        `rather than ${esc(sv.order_by_without || "")}` +
+        (sv.order_late
+          ? ` <span style="color:var(--critical)">— that week has passed, so ` +
+            `this saving is no longer available on this plan</span>` : "") +
+        `.</p>`;
+    } else if (noteBox && !sv) {
+      noteBox.innerHTML = "";
+    }
+
     const met = c.weeks_met || 0, all = c.weeks || 0;
     $("tc-tiles").innerHTML = [
       { k: "TC to buy", v: num(c.tc),
@@ -6117,11 +6571,19 @@ table.pl-t tr.ls-arrive td:first-child{box-shadow:inset 3px 0 0 var(--violet)}
     const g = c.generations || [];
     gens.innerHTML = !g.length ? "" :
       `<table class="pl-t"><thead><tr><th>Gen</th><th class="n">Mothers</th>` +
-      `<th class="n">Arrivals</th><th>Starts cutting</th><th class="n">Cutting weeks</th>` +
+      `<th class="n">Arrivals</th><th>Starts cutting</th>` +
+      // Cut for, not could-cut-for. The column used to hold the motherstock
+      // life counted from the first cut, so a line cut for 18 weeks and then
+      // stood at zero for 34 more reported 52. Both are real and they are
+      // different questions: one is work, the other is ground tied up.
+      `<th class="n">Weeks cut</th><th class="n">Of a possible</th>` +
       `<th>Cleared</th></tr></thead><tbody>` +
       g.map((r) => `<tr><td>G${r.generation}</td><td class="n">${num(r.mothers)}</td>` +
         `<td class="n">${num(r.arrivals)}</td><td>${fdate(r.first_cut_date)}</td>` +
-        `<td class="n">${num(r.cutting_weeks)}</td><td>${fdate(r.expiry_date)}</td></tr>`)
+        `<td class="n">${num(r.cutting_weeks)}</td>` +
+        `<td class="n text-muted">${r.cutting_weeks_possible == null ? ""
+          : num(r.cutting_weeks_possible)}</td>` +
+        `<td>${fdate(r.expiry_date)}</td></tr>`)
         .join("") + `</tbody></table>`;
 
     const t2 = c.weeks_table || [];
@@ -6403,7 +6865,8 @@ table.pl-t tr.ls-arrive td:first-child{box-shadow:inset 3px 0 0 var(--violet)}
             >${w.is_harvest_week ? "F" + w.flush_number : ""}</div>`).join("");
         return `<div class="bf-plant"><span class="bf-meta">${esc(vname(p.variety))} · ${p.beds} beds · ` +
           `${num(p.plants)} plants · planted ${fdate(p.planting_date)} · pinch ${p.pinch_date ? fdate(p.pinch_date) : "—"}` +
-          ` · <strong>uproot ${fdate(p.uproot_date)}</strong> · ${harv.length} harvest weeks of ` +
+          ` · <strong>uproot ${p.uproot_date ? fdate(p.uproot_date) : "none stated"}</strong>` +
+          ` · ${harv.length} harvest weeks of ` +
           `${p.cycle_weeks} · ${num(p.expected_stems_life)} stems</span>` +
           `<div class="bf-weeks">${cells}</div></div>`;
       }).join("") : `<div class="bf-idle">Nothing planted, so nothing forecast.</div>`;
@@ -7136,6 +7599,12 @@ table.pl-t tr.ls-arrive td:first-child{box-shadow:inset 3px 0 0 var(--violet)}
       prow(g.grade, g.pct + "%", g.price ? "at " + g.price : null)).join("") +
       prow("Total", "<b>" + D.grade_total_pct + "%</b>",
         Math.abs(D.grade_total_pct - 100) > 0.01 ? "does not sum to 100" : null);
+    // The protocol's own figures first -- they are what is editable here and
+    // they describe the primary way in. Then each ROUTE's own ladder, because
+    // a loss belongs to the road the material travels and these two are not
+    // always the same thing: a route with no propagation stage never pays the
+    // rooting figure at all, however faithfully it is typed above.
+    const chainsL = d.chains || [];
     $("pr-losses").innerHTML =
       prow("Rooting success", F.rooting_success_pct + "%", null,
         { field: "rooting_success_pct", value: F.rooting_success_pct }) +
@@ -7148,7 +7617,22 @@ table.pl-t tr.ls-arrive td:first-child{box-shadow:inset 3px 0 0 var(--violet)}
         "both loss layers", null, "cuttings_per_plant_required") +
 
       prow("Stated yield", num(F.stated_yield_stems_per_ha), "stems/ha/yr target",
-        { field: "stated_yield_stems_per_ha", value: F.stated_yield_stems_per_ha });
+        { field: "stated_yield_stems_per_ha", value: F.stated_yield_stems_per_ha }) +
+      (chainsL.length
+        ? `<h3 style="margin-top:14px">What each route loses</h3>` +
+          chainsL.map((c, i) => prow(
+            `Route ${i + 1} · ${esc(c.label || c.entry || "")}`,
+            `${numx(c.survival_pct)}%`,
+            ((c.losses || []).map((x) => `${x.at} −${numx(x.loss_pct)}%`).join(" · ")
+              || "nothing stated") +
+            (c.share_pct ? ` · carries ${numx(c.share_pct)}% of the order` : ""))).join("") +
+          (chainsL.length > 1 &&
+           new Set(chainsL.map((c) => c.survival_pct)).size === 1
+            ? `<p class="pl-note">Both roads are set to lose exactly the same, ` +
+              `which normally means only one of them has been measured. A route ` +
+              `carries its own figures on the protocol's <b>Routes</b> table.</p>`
+            : "")
+        : "");
 
     const jt = $("pr-journey-title");
     if (jt && d.journey_title) jt.textContent = d.journey_title;
@@ -7757,6 +8241,7 @@ table.pl-t tr.ls-arrive td:first-child{box-shadow:inset 3px 0 0 var(--violet)}
       S.calYear = cal.years && cal.years.length ? cal.years[0] : null;
 
       renderOverview(); renderDemand(); renderPlanting();
+      warnOpenEnded(pp);
       renderBlocks(); renderLifetime();
       renderCalendar(); renderProtocol();
       // Keep the picker honest about which plan the page is actually showing.
@@ -7801,7 +8286,21 @@ table.pl-t tr.ls-arrive td:first-child{box-shadow:inset 3px 0 0 var(--violet)}
   // read forwards: the plan says what to grow, the motherstock says what has to be
   // bought and when for it to be growable at all.
   const TABS = ["overview", "demand", "plan", "motherstock", "propagation", "planting",
-               "blocks", "harvest", "review", "protocol", "calendar"];
+               "blocks", "harvest", "review", "protocol", "calendar", "procurement"];
+  // The six steps and the pages under each, in plain words. A page keeps its
+  // own name in the URL (#motherstock still lands on it), only where it sits
+  // and what it is called changed.
+  const GROUPS = [
+    ["demand", [["demand", "What the market wants"], ["overview", "Demand against production"]]],
+    ["plan", [["plan", "Your plan"], ["planting", "Planting weeks"], ["protocol", "Crop protocol"]]],
+    ["material", [["motherstock", "Suppliers and deliveries"], ["procurement", "Buying"],
+                  ["propagation", "Propagation"]]],
+    ["ground", [["blocks", "Blocks"], ["calendar", "Calendar"]]],
+    ["harvest", [["harvest", "Crop on the ground"]]],
+    ["review", [["review", "Waiting on a decision"]]],
+  ];
+  const GROUP_OF = {};
+  GROUPS.forEach(([g, pages]) => pages.forEach(([p]) => (GROUP_OF[p] = g)));
 
   // Which of the scope filters each tab actually reads. One bar driving every tab
   // meant the protocol offered a production plan it cannot use and a week it does
@@ -7912,12 +8411,34 @@ table.pl-t tr.ls-arrive td:first-child{box-shadow:inset 3px 0 0 var(--violet)}
       try { PROP_CHOICES = await call("propagator_choices"); }
       catch (e) { PROP_CHOICES = { units: [], suppliers: [] }; }
     }
+    // Our own units are few and they were invisible: an empty box with a
+    // placeholder reads as a dead field until somebody thinks to click it.
+    // They are listed, and one click adds one.
+    const unitChips = () => {
+      const u = PROP_CHOICES.units || [];
+      return `<p class="pl-note" style="margin-top:4px">` +
+        (u.length
+          ? `Our units <span class="pl-dim">(warehouses of type ` +
+            `Propagation Unit)</span>: ` +
+            u.map((x) => `<button type="button" class="pl-btn pl-pick-unit" ` +
+              `data-unit="${esc(x)}" style="margin:0 4px 4px 0">${esc(x)}</button>`
+            ).join("") +
+            ` — an outside propagator is a Supplier, typed in the box above.`
+          : `No propagation unit here yet: a unit is a Warehouse whose type is ` +
+            `Propagation Unit. <a href="/app/warehouse/new">Create one</a>, or ` +
+            `name an outside propagator (a Supplier) in the box above.`) +
+        `</p>`;
+    };
+
     const rows = (r.allocations && r.allocations.rows) || [];
     box.innerHTML = drafts.map((p) => {
       const mine = rows.filter((x) => x.procurement_plan === p.name);
       return `<div class="pl-alloc-edit" data-plan="${esc(p.name)}">
         <p class="pl-note"><a href="/app/summer-flower-procurement-plan/${encodeURIComponent(p.name)}">${esc(p.name)}</a>
-          · ${esc(p.entry_stage || "")} · draft — choose who raises it, then save.</p>
+          · ${esc(p.entry_stage || "")} · draft — ${p.for_another_revision
+            ? `this belongs to <b>${esc(p.production_plan)}</b>, not the plan on
+               screen. Its figures are that plan's; edit it there.`
+            : "choose who raises it, then save."}</p>
         <table class="pl-t"><thead><tr>
           <th>Type</th><th>Unit / propagator</th><th>Raises</th>
           <th class="r">Share %</th><th class="r">Charge / plant</th>
@@ -7936,8 +8457,12 @@ table.pl-t tr.ls-arrive td:first-child{box-shadow:inset 3px 0 0 var(--violet)}
           <button class="pl-btn pl-btn-primary pl-alloc-save">Save allocation</button>
           <span class="pl-note pl-alloc-msg"></span>
         </div>
+        ${unitChips()}
+        <div class="pl-raisers" data-for="${esc(p.name)}"></div>
       </div>`;
     }).join("");
+
+    paintRaisers(box);
 
     box.querySelectorAll(".pl-alloc-edit").forEach((ed) => {
       const plan = ed.dataset.plan;
@@ -7950,6 +8475,16 @@ table.pl-t tr.ls-arrive td:first-child{box-shadow:inset 3px 0 0 var(--violet)}
       const add = (x) => { tbody.insertAdjacentHTML("beforeend", allocRow(x)); };
       ed.addEventListener("click", (e) => {
         if (e.target.classList.contains("pl-alloc-del")) e.target.closest("tr").remove();
+        if (e.target.classList.contains("pl-pick-unit")) {
+          const u = e.target.dataset.unit;
+          if ([...tbody.querySelectorAll("tr")].some(
+                (tr) => tr.dataset.unit === u)) {
+            msg.textContent = `${u} is already on the list.`;
+            return;
+          }
+          add({ propagation_unit: u, share_pct: 0 });
+          msg.textContent = "";
+        }
       });
       ed.querySelector(".pl-add-unit").addEventListener("change", (e) => {
         const v = e.target.value.trim();
@@ -7976,9 +8511,807 @@ table.pl-t tr.ls-arrive td:first-child{box-shadow:inset 3px 0 0 var(--violet)}
           rate_per_plant: tr.dataset.sup ? (+tr.querySelector(".pl-rate").value || 0) : 0,
         }));
         msg.textContent = "Saving…";
-        done(call("save_propagators", { procurement_plan: plan, rows: JSON.stringify(out) }));
+        // The plan keeps the choice whether or not a procurement plan exists
+        // yet: a draft had nowhere to record who raises it, so its Propagation
+        // tab read zero on a plan whose units had been picked weeks before.
+        done(Promise.all([
+          call("save_propagators", { procurement_plan: plan,
+                                     rows: JSON.stringify(out) }),
+          // supply_cycles owns who raises the plants, not planning_api. Asked
+          // of the wrong module this was a 500 on every allocation -- "has no
+          // attribute 'save_raisers'" -- and because the two saves go up
+          // together, the half that worked was reported as a failure too.
+          S.plan ? callSupply("save_raisers", { plan: S.plan,
+                                                rows: JSON.stringify(out) })
+                 : Promise.resolve(),
+        ]));
       });
     });
+  }
+
+  // What the saved allocation actually asks of each raiser. Our own unit gets
+  // a propagation plan -- start, material in, plants to the field. An outside
+  // propagator gets a delivery schedule -- order by, drop on, plants dropped.
+  // Both where the season is split between them. Plants are after the losses
+  // the protocol states, because that is what the plan is sized on.
+  function paintRaisers(root) {
+    (root || document).querySelectorAll(".pl-raisers").forEach((box) => {
+      const name = box.dataset.for;
+      if (!name) return;
+      call("allocation_plan", { procurement_plan: name })
+        .then((r) => { box.innerHTML = raisersHtml(r); })
+        .catch(() => { box.innerHTML = ""; });
+    });
+  }
+
+  function raisersHtml(r) {
+    const rs = (r && r.raisers) || [];
+    if (!rs.length) return "";
+    return rs.map((x) => {
+      const out = !!x.outside;
+      const unit = (x.raises || r.entry_stage || "units").toLowerCase();
+      const head =
+        `<div class="text-muted small" style="text-transform:uppercase;` +
+        `letter-spacing:.05em;margin:14px 0 4px">${
+          out ? "How they drop the plants" : "What this unit raises"}</div>` +
+        `<p class="pl-note"><b>${esc(x.party)}</b> — ${
+          out ? "outside propagator" : "our unit"}, ${num(x.share_pct)}% of the ` +
+        `${esc(unit)}. ${esc(x.basis || "")}` +
+        (x.propagation_plan
+          ? ` <a href="/app/summer-flower-propagation-plan/${
+              encodeURIComponent(x.propagation_plan)}">${esc(x.propagation_plan)}</a>`
+          : "") +
+        (x.purchase_order
+          ? ` <a href="/app/purchase-order/${encodeURIComponent(x.purchase_order)}">${
+              esc(x.purchase_order)}</a>` : "") +
+        (x.starts_late
+          ? ` <span style="color:var(--critical)">${x.starts_late} of ${
+              x.weeks.length} ${out ? "order weeks" : "start weeks"} ` +
+            `have passed</span>` : "") +
+        `</p>`;
+      return head +
+        `<table class="pl-t"><thead><tr>` +
+        `<th>${out ? "Order by" : "Start"}</th>` +
+        `<th>${out ? "Drops on" : "Wanted"}</th>` +
+        `<th class="r">${esc(x.raises || r.entry_stage || "Units")} in</th>` +
+        `<th class="r">Plants handed over</th>` +
+        `<th class="r">Plants standing</th>` +
+        (out ? `<th class="r">Charge</th>` : "") +
+        `</tr></thead><tbody>` +
+        x.weeks.map((w) =>
+          `<tr><td${w.late ? ' style="color:var(--critical)"' : ""}>${
+            esc(w.start_iso)}${w.late ? " passed" : ""}</td>` +
+          `<td>${esc(w.wanted_iso)}</td>` +
+          `<td class="r">${num(w.units)}</td>` +
+          `<td class="r">${num(w.plants_handed)}</td>` +
+          `<td class="r">${num(w.plants_standing)}</td>` +
+          (out ? `<td class="r">${num(Math.round(w.amount))}</td>` : "") +
+          `</tr>`).join("") +
+        `</tbody><tfoot><tr><th colspan="2">Season</th>` +
+        `<th class="r">${num(x.units_total)}</th>` +
+        `<th class="r">${num(x.plants_handed_total)}</th>` +
+        `<th class="r">${num(x.plants_standing_total)}</th>` +
+        (out ? `<th class="r">${num(Math.round(x.amount_total))}</th>` : "") +
+        `</tr></tfoot></table>`;
+    }).join("");
+  }
+
+  // ── Suppliers and their cycles ───────────────────────────────────────────
+  // The farm buys from two or three houses, each handing an order over on its
+  // own rhythm. S.sup is what is being tried; nothing is written until the
+  // plan itself is rebuilt on it.
+  let SUP_CHOICES = null;
+
+  async function loadSupPick() {
+    if (!SUP_CHOICES) {
+      try { SUP_CHOICES = await call("suppliers_for", {}); }
+      catch (e) { SUP_CHOICES = { suppliers: [], others: [], default_cycles: [] }; }
+    }
+    if (!S.sup && S.plan) {
+      // What this plan has already agreed to, where it has agreed to anything:
+      // the card opens on the plan, not on a fresh guess.
+      try {
+        const saved = await call("saved_supply", { plan: S.plan });
+        S.supSaved = saved;
+        // The protocol states how many houses can supply this variety and
+        // how often one comes. The boxes open on that, not on 1 and 0.
+        S.supStated = saved.defaults || null;
+        showStated();
+        if ((saved.picks || []).length) {
+          // Opens on what was agreed, including how often each house comes.
+          S.sup = saved.picks.map((p) => ({
+            ...p, cycle_count: p.cycle_count || (p.cycles || []).length || 4 }));
+        }
+      } catch (e) { S.supSaved = null; }
+    }
+    if (!S.sup) {
+      // The protocol now names the houses and gives each one its own rhythm,
+      // so the card opens on them: who, how often, how much notice. This is
+      // not an agreement -- nothing is ordered until the plan is rebuilt on
+      // it and signed for -- it is the farm's own standing arrangement,
+      // which it should not have to retype onto every plan.
+      const named = ((S.supStated || {}).named_houses || []).filter((h) => h.supplier);
+      if (named.length) {
+        S.sup = named.map((h) => ({
+          supplier: h.supplier, share_pct: h.share_pct || 0,
+          lead_weeks: h.lead_weeks || 0,
+          cycle_count: h.cycle_weeks || (S.supStated || {}).cycle_weeks || 4,
+          cycles: [] }));
+        if (!named.some((h) => h.share_pct > 0)) evenShares(S.sup);
+      } else {
+        // Nobody named. A row per supplier the protocol says is available,
+        // and nobody in any of them: a lift profile on file is a note about
+        // how a house hands over, not a decision that it supplies this crop.
+        const n = Math.max(1, Math.min(12, (S.supStated || {}).suppliers || 1));
+        S.sup = Array.from({ length: n }, blankSup);
+        evenShares(S.sup);
+      }
+    }
+    showStated();
+    wireMode();
+    syncHouses();
+    renderDropSchedule();
+    renderSupPick();
+    lockIfSubmitted();
+    loadBoard();
+    return runSupply();
+  }
+
+  // Bought in two halves or once for the year, saved on the plan. The card's
+  // deliveries and the At a glance tables are drawn again on the new basis.
+  function wireMode() {
+    const m = $("sup-mode");
+    if (!m) return;
+    m.value = (S.supStated || {}).supply_mode || "In two halves";
+    m.disabled = !S.plan || ((S.supSaved || {}).docstatus || 0) > 0;
+    if (m.dataset.wired) return;
+    m.dataset.wired = 1;
+    m.addEventListener("change", async () => {
+      try {
+        await call("set_supply_mode", { plan: S.plan, mode: m.value });
+        const saved = await call("saved_supply", { plan: S.plan });
+        S.supSaved = saved;
+        S.supStated = saved.defaults || null;
+        showStated();
+        renderDropSchedule();
+        await runSupply();
+        loadGlance();
+        toast(m.value === "Once for the year" ? "Bought once for the year." : "Bought in two halves.");
+      } catch (e) { toast(esc(e.message), true); }
+    });
+  }
+
+  // An empty row, on the protocol's own footing: how often that house comes
+  // and how much notice it needs. Four and ten were the module's guesses.
+  function blankSup() {
+    const d = S.supStated || {};
+    return { supplier: "", share_pct: 0, lead_weeks: d.lead_weeks || 0,
+             cycle_count: d.cycle_weeks
+               || (SUP_CHOICES || {}).default_cycle_count || 4, cycles: [] };
+  }
+
+  // The season split level across however many houses there are, to the
+  // nearest hundredth and still adding to a hundred. It is a starting point:
+  // a share typed afterwards is kept.
+  function evenShares(rows) {
+    const n = (rows || []).length;
+    if (!n) return rows;
+    const each = Math.round((100 / n) * 100) / 100;
+    rows.forEach((r, i) => {
+      r.share_pct = i < n - 1
+        ? each : Math.round((100 - each * (n - 1)) * 100) / 100;
+    });
+    return rows;
+  }
+
+  // The Houses box and the rows are two views of one number, so moving either
+  // moves the other. They disagreeing is how a card comes to say "3 houses"
+  // above two rows.
+  function syncHouses() {
+    const h = $("sup-houses");
+    if (h) h.value = Math.max(1, (S.sup || []).length);
+  }
+
+  // A stable colour per house, so the same supplier is the same colour in
+  // every table on the page.
+  const SUP_HUES = [205, 25, 145, 285, 55, 325, 175, 100];
+  function supColour(name, list) {
+    const i = Math.max(0, (list || []).indexOf(name));
+    return `hsl(${SUP_HUES[i % SUP_HUES.length]} 65% 45%)`;
+  }
+  function chip(label, colour) {
+    return `<span style="display:inline-block;width:.7em;height:.7em;`
+      + `border-radius:2px;background:${colour};margin-right:.35em;`
+      + `vertical-align:-1px"></span>${esc(label)}`;
+  }
+
+  // Every delivery the protocol's rhythm comes to, and each house's share of
+  // it. Drawn before anybody is named, because how many consignments there
+  // are to arrange is the thing the farm is deciding.
+  // The schedule depends on the shares typed into the card, which the plan
+  // has not been told about, so it is refetched rather than read off state.
+  async function reloadDropSchedule(saveSecond) {
+    if (!S.plan) return;
+    const shares = JSON.stringify((S.sup || []).map((p) => Number(p.share_pct) || 0));
+    // The rhythm each house keeps, which the card owns until it is saved. Send
+    // it or the server answers on the protocol's figure and the Cycles box is
+    // decoration.
+    const cycles = JSON.stringify((S.sup || []).map((p) => Number(p.cycle_count) || 0));
+    const box = $("sup-2nd");
+    const second = box && String(box.value).trim() !== "" ? Number(box.value) : null;
+    try {
+      const r = await call("supply_delivery_schedule", {
+        plan: S.plan, shares: shares, cycles: cycles,
+        second_half: second === null ? "" : second,
+        save_second_half: saveSecond ? 1 : 0,
+      });
+      if (r && r.rows) { S.supStated = Object.assign({}, S.supStated, r); }
+    } catch (e) { /* the card still draws on what it had */ }
+    renderDropSchedule();
+  }
+
+  // A submitted plan is a commitment, not a draft. The card shows what was
+  // agreed and nothing on it can be moved: to change it the plan is cancelled
+  // and amended, which is the farm withdrawing a commitment on the record.
+  function lockIfSubmitted() {
+    const ds = cint((S.supSaved || {}).docstatus);
+    const box = $("sup-pick");
+    if (!box) return;
+    const locked = ds !== 0;
+    box.querySelectorAll("input, select, button").forEach((el) => {
+      el.disabled = locked;
+    });
+    ["add", "run", "save", "confirm", "reset", "suggest"].forEach((k) => {
+      const b = document.querySelector(`[data-sup="${k}"]`);
+      if (b) b.disabled = locked;
+    });
+    ["sup-houses", "sup-wait"].forEach((id) => {
+      const el = $(id); if (el) el.disabled = locked;
+    });
+    const note = $("sup-stated");
+    if (locked && note) {
+      note.innerHTML = `<b>${S.plan} is submitted.</b> This is the supply it was `
+        + `grown from and it cannot be changed here &mdash; cancel and amend the `
+        + `plan to agree a different one.`;
+    }
+  }
+
+  function renderDropSchedule() {
+    const el = $("sup-deliveries");
+    if (!el) return;
+    // Shown and changed on the Plan page (Your plan), not repeated here.
+    el.innerHTML = "";
+    return;
+    const d = S.supStated;
+    const rows = (d && d.rows) || [];
+    if (!d || !d.is_bought || !rows.length) { el.innerHTML = ""; return; }
+    const houses = d.houses || 1;
+    const names = (S.sup || []).map((p) => p.supplier);
+    const head = Array.from({ length: houses }, (_, i) =>
+      `<th class="r">${esc(names[i] || `Supplier ${i + 1}`)}</th>`).join("");
+    // Named by the calendar half it is -- "2026 H2" -- not counted off the
+    // plan. A planner reviewing in January needs to see which January.
+    const halves = (d.halves || []).map((h, i) =>
+      `${esc(h.label || `half ${i + 1}`)} · ${esc(h.from)}&ndash;${esc(h.to)} · ${num(h.plants)} plants `
+      + (h.steady
+          ? `over ${h.split_over} deliveries`
+          : `/ ${h.split_over} = <b>${num(h.per_delivery)}</b> each`)
+      + (h.agreed ? " · <b>agreed</b>" : "")).join(" &nbsp;|&nbsp; ");
+    // A house on a cycle brings the same quantity every time, sized so every
+    // week of the season is cut. Said once, above the table, with what it
+    // costs and what no delivery can reach.
+    const st = d.steady;
+    const steadyLine = st
+      ? `<div class="pl-dim" style="margin-bottom:6px">Same quantity every cycle: `
+        + (st.per_house || []).map((q, i) => q
+            ? `<b>${esc(names[i] || `Supplier ${i + 1}`)} ${num(q)}</b> each delivery` : "")
+            .filter(Boolean).join(" · ")
+        + ` · ${num(st.season_plants)} plants over the programme, sized so every week is `
+        + `within ${Math.round((st.band || 0) * 100)}% of demand`
+        + (st.surplus_stems ? ` · ${num(st.surplus_stems)} stems over demand` : "")
+        + (st.window && st.window.plants_saved
+            ? ` · programme ${st.window.start_cycles > 0
+                ? `starts ${st.window.start_cycles} cycle(s) before the first planting`
+                : st.window.start_cycles < 0
+                  ? `starts ${-st.window.start_cycles} cycle(s) after the first planting` : ""}`
+              + `${st.window.start_cycles && st.window.end_trimmed ? " and " : ""}`
+              + `${st.window.end_trimmed ? `stops ${st.window.end_trimmed} deliveries early` : ""}`
+              + `, ${num(st.window.plants_saved)} fewer plants than running it over the plantings`
+            : "")
+        + ((st.unreachable || []).length
+            ? ` · <span style="color:var(--serious)">${st.unreachable.length} week(s) `
+              + `no delivery can reach (first ${esc(st.unreachable[0].week)})</span>` : "")
+        + `</div>`
+      : "";
+    // Deliveries whose order week has already gone. The first plan still asks
+    // for them -- it meets demand in full -- but they cannot be ordered now.
+    const pastLine = d.past_deliveries
+      ? `<div class="pl-dim" style="margin-bottom:6px;color:var(--serious)">`
+        + `${d.past_deliveries} of ${rows.length} deliveries (${num(d.past_plants)} plants) `
+        + `should already have been ordered; the first that can still be ordered is `
+        + `${esc((rows.find((r) => !r.past) || {}).week || "none")}.</div>`
+      : "";
+    el.innerHTML =
+      steadyLine
+      + pastLine
+      + (halves ? `<div class="pl-dim" style="margin-bottom:6px">${halves}</div>` : "")
+      + `<table class="pl-t"><thead><tr>`
+      + `<th>#</th><th>Arrives</th><th>First planting</th><th class="r">Plants</th>`
+      + `<th class="r">Wks</th>${head}</tr></thead><tbody>`
+      + rows.map((r) => `<tr><td>${r.no}</td><td>${esc(r.arrives || r.week)}`
+          + (r.past ? ` <span class="pill" title="Order by ${esc(r.order_by || "")} - already passed">`
+              + `<i class="dot2" style="background:var(--serious)"></i>past</span>` : "")
+          + `</td>`
+          + `<td>${esc(r.week)}</td>`
+          + `<td class="r">${num(r.plants)}</td>`
+          + `<td class="r">${r.planting_weeks}</td>`
+          + (r.split || []).map((x, i) =>
+              `<td class="r" style="color:${supColour(names[i] || `Supplier ${i + 1}`,
+                 names.length ? names : null)}">${num(x)}</td>`).join("")
+          + `</tr>`
+          + ((r.lifts || []).length
+              ? `<tr class="pl-dim"><td></td><td colspan="${4 + houses}">`
+                + (r.lifts || []).map((L) =>
+                    `lift ${L.lift_no} · ${L.share_pct}% · planted ${esc(L.week)} · `
+                    + `${num(L.plants)}`).join(" &nbsp;|&nbsp; ")
+                + `</td></tr>`
+              : "")).join("")
+      + `</tbody><tfoot><tr><th></th><th>${d.uniform_cycle === false
+          ? `${d.deliveries} weeks`
+          : `${d.deliveries} \u00d7 ${houses}`}`
+      + ` = ${d.supplier_deliveries} consignments</th><th></th>`
+      + `<th class="r">${num(d.plants_bought != null ? d.plants_bought : d.plants)}</th>`
+      + `<th class="r">${d.planting_weeks}</th>`
+      + Array.from({ length: houses }, () => "<th></th>").join("")
+      + `</tr></tfoot></table>`;
+  }
+
+  // The season in one grid. Colour carries the meaning: red short, green
+  // over, a house's own colour on what it brings, grey on ground already
+  // standing. Deliberately wordless.
+  async function loadBoard() {
+    const body = $("wb-body"), leg = $("wb-legend");
+    if (!body) return;
+    if (!S.plan) { body.innerHTML = ""; if (leg) leg.innerHTML = ""; return; }
+    let r;
+    // The houses the card has picked, in card order, so a row that has been
+    // given a supplier says the supplier rather than "House 1".
+    const picked = JSON.stringify((S.sup || []).map((p) => p.supplier || ""));
+    try { r = await call("week_board", { plan: S.plan, suppliers: picked }); }
+    catch (e) { body.innerHTML = `<div class="pl-dim">${esc(e.message)}</div>`; return; }
+    const sup = r.suppliers || [];
+    const rows = (r.rows || []).filter((x) =>
+      x.demand || x.production || x.planted_new || x.planted_existing);
+    if (leg) {
+      leg.innerHTML = [
+        chip("short", "hsl(5 70% 50%)"),
+        chip("over", "hsl(145 55% 38%)"),
+        chip("standing", "hsl(0 0% 55%)"),
+      ].concat(sup.map((n) => chip(n, supColour(n, sup)))).join(" &nbsp; ");
+    }
+    const cell = (v, colour) => v
+      ? `<td class="r" style="color:${colour};font-weight:600">${num(v)}</td>`
+      : `<td class="r pl-dim">\u2014</td>`;
+    body.innerHTML =
+      `<table class="pl-t"><thead><tr><th>Week</th>`
+      + `<th class="r">Demand</th><th class="r">Production</th>`
+      + `<th class="r">Short</th><th class="r">Over</th>`
+      + `<th class="r">Planted</th><th class="r">Standing</th>`
+      + `<th>Brought by</th></tr></thead><tbody>`
+      + rows.map((x) => {
+          const who = (x.suppliers || []).map((n) =>
+            `<span style="color:${supColour(n, sup)}">${chip(n, supColour(n, sup))}</span>`
+          ).join(" ");
+          const bar = x.demand
+            ? `background:linear-gradient(90deg, ${x.short ? "hsl(5 70% 50% / .13)"
+                : "hsl(145 55% 38% / .13)"} ${Math.min(100, Math.round(
+                  100 * (x.production || 0) / x.demand))}%, transparent 0)`
+            : "";
+          return `<tr style="${bar}"><td>${esc(x.week)}</td>`
+            + `<td class="r">${x.demand ? num(x.demand) : "\u2014"}</td>`
+            + `<td class="r">${x.production ? num(x.production) : "\u2014"}</td>`
+            + cell(x.short, "hsl(5 70% 45%)")
+            + cell(x.over, "hsl(145 55% 32%)")
+            + cell(x.planted_new, "hsl(205 65% 40%)")
+            + cell(x.planted_existing, "hsl(0 0% 45%)")
+            + `<td>${who || "<span class=\"pl-dim\">\u2014</span>"}</td></tr>`;
+        }).join("")
+      + `</tbody></table>`;
+  }
+
+  // What the protocol says about buying this material. It seeds the two boxes
+  // and then says so, because a number that appears in a box without
+  // explanation reads as a guess the screen made.
+  function showStated() {
+    const el = $("sup-stated");
+    const d = S.supStated;
+    if (!el) return;
+    if (!d || !d.is_bought) {
+      el.innerHTML = d
+        ? "Nothing on this route is bought in, so there is nobody to schedule."
+        : "";
+      return;
+    }
+    const h = $("sup-houses"), w = $("sup-wait"), q = $("sup-2nd");
+    if (h && d.suppliers && !h.dataset.touched) h.value = d.suppliers;
+    if (w && !w.dataset.touched) w.value = d.wait_weeks || 0;
+    // The figure the farm settled, where it has settled one. An empty box
+    // means the second half is still being worked out from the demand.
+    const agreed = (d.halves || [])[1];
+    if (q && !q.dataset.touched && agreed && agreed.agreed) q.value = agreed.plants;
+    // Say WHICH half the box settles. "Second half" was true of a plan and
+    // meaningless to a planner, who is agreeing a figure for a named half of
+    // a named financial year.
+    const lbl = $("sup-2nd-lbl");
+    if (lbl) lbl.textContent = agreed && agreed.label ? agreed.label : "Second half";
+    const bits = [];
+    // Named houses are named, each on its own rhythm. A count was all the
+    // protocol could say when it held a number instead of a table, and
+    // "three suppliers available" tells a planner nothing they can check.
+    const named = (d.named_houses || []).filter((x) => x.supplier);
+    if (named.length) {
+      bits.push(named.map((x) =>
+        `<b>${esc(x.supplier)}</b>` +
+        (x.cycle_weeks ? ` every ${x.cycle_weeks} wk` : " on no fixed rhythm") +
+        (x.lead_weeks ? `, ${x.lead_weeks} wk lead` : "") +
+        (x.min_order_qty ? `, min ${num(x.min_order_qty)}` : "")
+      ).join(" · "));
+      if (d.deliveries) bits.push(`<b>${d.deliveries}</b> deliveries in this plan`);
+    } else {
+      bits.push(d.suppliers
+        ? `<b>${d.suppliers}</b> supplier${d.suppliers === 1 ? "" : "s"} available`
+        : "<b>no</b> supplier count on the protocol");
+      // The protocol's figure is the GAP between deliveries. Read as "times a
+      // year" it turned a four-week cycle into a thirteen-week one on screen
+      // while the schedule below it was drawn on four.
+      bits.push(d.cycle_weeks
+        ? `a delivery every <b>${d.cycle_weeks}</b> week`
+          + `${d.cycle_weeks === 1 ? "" : "s"}`
+          + (d.deliveries ? ` — <b>${d.deliveries}</b> in this plan` : "")
+        : "<b>no</b> cycle on the protocol, so the planting weeks decide");
+    }
+    // An instalment a house will not break an order for. The plan was drawn
+    // on this rhythm, so this is a thing to settle, not a note.
+    for (const u of (d.below_minimum || [])) {
+      bits.push(`<b style="color:var(--warn,#b45309)">${esc(u.house)} would bring `
+        + `${num(u.per_delivery)} each time in half ${u.half}, under its `
+        + `minimum of ${num(u.minimum)}</b>`);
+    }
+    bits.push(d.lifts
+      ? `each consignment handed over in <b>${d.lifts}</b> lift`
+        + `${d.lifts === 1 ? "" : "s"}`
+      : "no lift profile on the protocol");
+    el.innerHTML = `${esc(d.form)} · ` + bits.join(" · ")
+      + ` <span class="pl-dim">(from the protocol — change either box to overrule it)</span>`;
+  }
+
+  function renderSupPick() {
+    const box = $("sup-pick");
+    if (!box) return;
+    const profiled = new Set((SUP_CHOICES.suppliers || []).map((x) => x.supplier));
+    const all = [...new Set([...profiled, ...(SUP_CHOICES.others || [])])];
+    // Marked, not chosen: a house with a lift profile on file is one we know
+    // how to plan for, which is worth saying and is not the same as picking it.
+    const label = (x) => esc(x) + (profiled.has(x) ? " · lift profile on file" : "");
+    box.innerHTML = (S.sup || []).map((p, i) =>
+      `<div class="pl-sup-row" data-i="${i}" style="border:1px solid var(--border);` +
+      `border-radius:6px;padding:8px 10px;margin-bottom:6px">` +
+      `<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">` +
+      `<select class="sup-name" style="min-width:230px">` +
+      `<option value=""${p.supplier ? "" : " selected"}>— pick a supplier —</option>` +
+      all.map((x) => `<option value="${esc(x)}"${x === p.supplier ? " selected" : ""}>` +
+        `${label(x)}</option>`).join("") + `</select>` +
+      `<label class="pl-inline" title="The share of the season promised to ` +
+      `this supplier.">Share %<input class="sup-share" type="number" min="0" ` +
+      `max="100" step="0.5" style="width:5.5em" value="${
+        Number(p.share_pct) || 0}"></label>` +
+      `<label class="pl-inline" title="Weeks between this supplier's deliveries. ` +
+      `4 means it comes every four weeks, so a 53-week plan is 13 ` +
+      `consignments. Each one carries the plantings between it and the ` +
+      `next.">Every (wks)<input class="sup-count" type="number" ` +
+      `min="1" max="52" step="1" style="width:5em" value="${
+        Number(p.cycle_count) || 4}"></label>` +
+      `<label class="pl-inline" title="Weeks of notice this supplier needs." ` +
+      `>Lead wks<input class="sup-lead" type="number" min="0" step="1" ` +
+      `style="width:5em" value="${Number(p.lead_weeks) || 0}"></label>` +
+      `<span class="pl-dim">${p.units
+        ? num(p.units) + " " + esc(((S.supOut || {}).form || "units").toLowerCase())
+          + (p.drops_in_plan ? ` over ${p.drops_in_plan} cycle`
+             + (p.drops_in_plan === 1 ? "" : "s") : "")
+        : ""}</span>` +
+      `<button type="button" class="pl-btn sup-del" title="Remove">✕</button>` +
+      `</div>` +
+      ((p.cycles || []).length
+        ? `<table class="pl-t" style="margin-top:6px"><thead><tr>` +
+          `<th>Cycle</th><th>Lands</th><th>Covers plantings to</th>` +
+          `<th class="r">${esc((S.supOut && S.supOut.form) || "Units")}</th>` +
+          `<th class="r">Plants</th><th>Order by</th><th></th></tr></thead><tbody>` +
+          p.cycles.map((c, j) =>
+            `<tr data-j="${j}" data-week="${esc(c.lands_iso || "")}"` +
+            `${c.units ? "" : ' class="text-muted"'}>` +
+            `<td>${j + 1}</td><td>${esc(c.lands_iso || "")}</td>` +
+            `<td class="bf-meta">${esc(c.covers_to || "")}${
+              c.planting_weeks ? ` <span class="pl-dim">${c.planting_weeks} wk</span>`
+                               : ` <span class="pl-dim">nothing</span>`}</td>` +
+            `<td class="r"><input class="sup-cunits" type="number" min="0" ` +
+            `step="1" style="width:8em;text-align:right" value="${
+              c.typed_units == null ? "" : Number(c.typed_units)}" ` +
+            `placeholder="${Number(c.suggested_units || c.units || 0)}" ` +
+            `title="How many to order on this delivery. Leave it empty and ` +
+            `the plan sizes it from the plantings it has to carry — ${
+              num(c.suggested_units || c.units || 0)}. A number here is what ` +
+            `is ordered, and a week it cannot cover is reported short."></td>` +
+            `<td class="r">${c.plants ? num(c.plants) : "—"}</td>` +
+            `<td class="bf-meta">${esc(c.order_iso || "")}${
+              c.order_passed ? ' <span style="color:var(--critical)">passed</span>'
+                             : ""}</td>` +
+            `<td><button type="button" class="pl-btn sup-cdel" ` +
+            `title="Drop this delivery. The weeks it covered fall to the ` +
+            `delivery before it.">✕</button></td></tr>`).join("") +
+          `</tbody></table>` +
+          `<button type="button" class="pl-btn sup-cycle-add" ` +
+          `style="margin-top:4px">+ a delivery week</button>`
+        : `<p class="pl-note" style="margin:6px 0 0">Recalculate to see what ` +
+          `each delivery carries.</p>`) +
+      `</div>`).join("") ||
+      `<p class="pl-empty">No supplier chosen yet.</p>`;
+  }
+
+  function readSupPick() {
+    S.sup = [...document.querySelectorAll(".pl-sup-row")].map((row) => ({
+      supplier: (row.querySelector(".sup-name") || {}).value || "",
+      share_pct: Number((row.querySelector(".sup-share") || {}).value) || 0,
+      lead_weeks: Number((row.querySelector(".sup-lead") || {}).value) || 0,
+      cycle_count: Number((row.querySelector(".sup-count") || {}).value) || 4,
+      // The weeks as they stand on screen. Handing them back is what makes a
+      // delivery removable or addable one at a time: without them the server
+      // only ever had a count to work from and redrew its own rhythm over
+      // whatever had just been edited.
+      weeks: [...row.querySelectorAll("tbody tr")]
+        .map((tr) => tr.dataset.week).filter(Boolean),
+      // An empty quantity box means "size this one from the plantings it
+      // carries". Sending the suggestion back as though it had been typed
+      // would pin every delivery at today's figure, and the card would stop
+      // answering to the plan it is supposed to be sizing against.
+      cycles: [...row.querySelectorAll("tbody tr")].map((tr, j) => {
+        const box = tr.querySelector(".sup-cunits");
+        const raw = box ? String(box.value).trim() : "";
+        return { lift_no: j + 1,
+                 units: raw === "" ? null : Number(raw) || 0 };
+      }),
+    }));
+    return S.sup;
+  }
+
+  function runSupply() {
+    if (!S.plan) return Promise.resolve();
+    const picks = (S.sup || []).filter((p) => p.supplier);
+    if (!picks.length) {
+      $("sup-tiles").innerHTML = "";
+      $("sup-body").innerHTML = `<p class="pl-empty">Pick a supplier to see what ` +
+        `the plan would have to buy.</p>`;
+      return Promise.resolve();
+    }
+    return call("plan_supply", { plan: S.plan, picks: JSON.stringify(picks) })
+      .then((r) => {
+        S.supOut = r;
+        // The answer carries each cycle's quantity, so the chooser is redrawn
+        // from it. Only the named rows come back, though: an empty row is not
+        // sent and so is not answered for, and replacing the whole list with
+        // the answer deleted every row still waiting for a name -- ask for
+        // three houses, name the first, and the other two vanished off the
+        // card with no way to get them back.
+        if ((r.suppliers || []).length) {
+          const answered = r.suppliers.map((x) => ({
+            supplier: x.supplier, share_pct: x.share_pct,
+            lead_weeks: x.lead_weeks, units: x.units, plants: x.plants,
+            cycle_count: x.cycle_count, drops_in_plan: x.drops_in_plan,
+            cycle_weeks: x.cycle_weeks, cycles_in_plan: x.cycles_in_plan,
+            weeks: (x.cycles || []).map((c) => c.lands_iso).filter(Boolean),
+            cycles: (x.cycles || []).map((c) => ({ ...c })),
+          }));
+          let k = 0;
+          S.sup = (S.sup || []).map((p) =>
+            p.supplier ? (answered[k++] || p) : p);
+          renderSupPick();
+        }
+        renderSupply();
+      })
+      .catch((e) => {
+        $("sup-body").innerHTML = `<p class="pl-empty">${esc(e.message)}</p>`;
+      });
+  }
+
+  function renderSupply() {
+    const r = S.supOut;
+    if (!r || !(r.weeks || []).length) {
+      $("sup-tiles").innerHTML = "";
+      $("sup-body").innerHTML = `<p class="pl-empty">${esc(
+        (r && r.reason) || "Nothing to supply.")}</p>`;
+      return;
+    }
+    const unit = (r.form || "units").toLowerCase();
+    const sized = r.units_agreed
+      ? `<p class="pl-note">Sized to the <b>${num(r.units_agreed)} ${esc(unit)}</b> ` +
+        `agreed on the material card above — it stands up ` +
+        `<b>${num(r.plants_from_agreed)}</b> plants against ${
+          num(r.plants_needed)} the plantings want${
+          r.plants_from_agreed < r.plants_needed
+            ? `, so the weeks below run out.` : `.`}</p>`
+      : "";
+    $("sup-tiles").innerHTML = [
+      { k: "Planting weeks met", v: `${r.weeks_total - r.weeks_short} / ${r.weeks_total}`,
+        m: r.plants_short ? `${num(r.plants_short)} plants short` : "every week covered",
+        c: r.weeks_short ? "--critical" : "--good" },
+      { k: `${r.form} to buy`, v: num(r.units_bought),
+        m: `for ${num(r.plants_wanted)} plants` },
+      { k: "Bought and not planted", v: num(r.plants_stranded),
+        m: r.plants_stranded ? "lands after the last planting" : "none",
+        c: r.plants_stranded ? "--warning" : "--good" },
+      { k: "Longest wait on the bench", v: `${r.longest_held_weeks} wk`,
+        m: "a later cycle waiting for the next planting week",
+        c: r.longest_held_weeks > 3 ? "--warning" : "" },
+    ].map(tile).join("");
+
+    $("sup-body").innerHTML = sized +
+      `<table class="pl-t"><thead><tr><th>Planting week</th>` +
+      `<th class="r">Plants wanted</th><th class="r">Landed this week</th>` +
+      `<th>Who brought it</th><th class="r">Planted</th>` +
+      `<th class="r">Waited</th>` +
+      `<th class="r">Short</th><th class="r">Left on the bench</th>` +
+      `<th>Added by hand</th>` +
+      `</tr></thead><tbody>` +
+      r.weeks.map((w) => {
+        const orders = (w.drops || []).map((b) =>
+          `${esc(b.supplier)}${b.cycle ? " #" + b.cycle : ""} ${num(b.units)}` +
+          (b.order_iso ? ` <span class="pl-dim">ordered ${esc(b.order_iso)}</span>` : "") +
+          (b.order_passed ? ' <span style="color:var(--critical)">passed</span>' : "")
+          ).join("<br>");
+        return `<tr><td>${esc(w.week_iso)}</td>` +
+          `<td class="r">${num(w.wanted)}</td>` +
+          `<td class="r">${w.landed ? num(w.landed) : "—"}</td>` +
+          `<td class="bf-meta">${orders || "—"}</td>` +
+          `<td class="r">${num(w.planted)}</td>` +
+          `<td class="r"${w.held_weeks > 3 ? ' style="color:var(--warning)"' : ""}>${
+            w.held_weeks ? w.held_weeks + " wk" : "—"}</td>` +
+          `<td class="r"${w.short ? ' style="color:var(--critical)"' : ""}>${
+            w.short ? num(w.short) : "—"}</td>` +
+          `<td class="r">${w.stock_left ? num(w.stock_left) : "—"}</td>` +
+          `<td class="bf-meta">${
+            (r.deliveries || []).filter((d) => d.week_iso === w.week_iso)
+              .map((d) => `${num(d.units)}${d.supplier
+                ? " " + esc(d.supplier) : ""} ` +
+                `<a class="sup-dedit" data-row="${esc(d.name)}" ` +
+                `data-week="${esc(d.week_iso)}" data-units="${d.units}" ` +
+                `style="cursor:pointer" title="Change">✎</a> ` +
+                `<a class="sup-ddel" data-row="${esc(d.name)}" ` +
+                `style="cursor:pointer" title="Remove">✕</a>`).join("<br>") ||
+            `<a class="sup-dadd" data-week="${esc(w.week_iso)}" ` +
+            `style="cursor:pointer">+ a delivery</a>`}</td></tr>`;
+      }).join("") +
+      `</tbody><tfoot><tr><th>Season</th>` +
+      `<th class="r">${num(r.plants_wanted)}</th>` +
+      `<th class="r">${num(r.units_bought)} ${esc((r.form || "").toLowerCase())}</th>` +
+      `<th></th><th></th><th></th>` +
+      `<th class="r">${r.plants_short ? num(r.plants_short) : "—"}</th>` +
+      `<th class="r">${r.plants_stranded ? num(r.plants_stranded) : "—"}</th>` +
+      `<th></th></tr></tfoot></table>` +
+      `<p class="pl-note">A consignment carries the plantings between it and ` +
+      `the next one, so plants wait on the bench — which is the cost of being ` +
+      `delivered a few times a year rather than weekly.</p>` +
+      dropsHtml(r) +
+      calendarHtml(r) +
+      (r.confirmed
+        ? `<div class="pl-callout is-good" style="margin-top:8px">This supply ` +
+          `is agreed${S.supSaved && S.supSaved.confirmed_on
+            ? ` — ${fdate(S.supSaved.confirmed_on)}` : ""}${
+            S.supSaved && S.supSaved.confirmed_by
+              ? ` by ${esc(S.supSaved.confirmed_by)}` : ""}. ` +
+          `The plan can be sent for approval. Changing anything above and ` +
+          `confirming again replaces it.</div>`
+        : `<div class="pl-callout is-info" style="margin-top:8px">Nothing is ` +
+          `saved yet. <b>Confirm the supply</b> when these are the suppliers and ` +
+          `the cycles — the plan cannot be sent for approval until then, ` +
+          `because this is what it will be grown from.</div>`);
+  }
+
+  // Every consignment on its own line. The week table says what each planting
+  // week gets; this says what each delivery is, which is what a buyer sends to
+  // a supplier and what a storeman expects at the gate.
+  function dropsHtml(r) {
+    const d = r.drops || [];
+    if (!d.length) return "";
+    // Every column of this is already in the chooser above, one table per
+    // house. Repeating it under a second heading made the card read as four
+    // tables saying the same thing, and a reader who has to work out which of
+    // four is the real one trusts none of them. It earns its place only when
+    // it holds something the chooser cannot show: deliveries added by hand,
+    // which belong to no house, or more than one house to compare.
+    const byHand = d.filter((x) => x.by_hand).length;
+    const houses = new Set(d.map((x) => x.supplier)).size;
+    if (!byHand && houses < 2) {
+      return `<p class="pl-note" style="margin-top:12px">${d.length} cycle${
+        d.length === 1 ? "" : "s"} over the plan, as listed against the supplier ` +
+        `above. Saving keeps them on the plan; Download cycles has them as a ` +
+        `file.</p>`;
+    }
+    return `<div class="text-muted small" style="text-transform:uppercase;` +
+      `letter-spacing:.05em;margin:14px 0 4px">Every cycle, all suppliers</div>` +
+      `<p class="pl-note">${d.length} cycle${d.length === 1 ? "" : "s"} ` +
+      `over the plan${byHand ? `, ${byHand} added by hand` : ""}. Saving keeps ` +
+      `them on the plan, where they can be downloaded again at any time.</p>` +
+      `<table class="pl-t"><thead><tr><th>Supplier</th><th class="r">Cycle</th>` +
+      `<th>Lands</th><th class="r">${esc(r.form || "Units")}</th>` +
+      `<th class="r">Plants</th><th>Order by</th><th>Covers plantings to</th>` +
+      `</tr></thead><tbody>` +
+      d.map((x) =>
+        `<tr${x.by_hand ? ' style="background:var(--surface-2,#fafafa)"' : ""}>` +
+        `<td>${esc(x.supplier)}${x.by_hand
+          ? ' <span class="pill">by hand</span>' : ""}</td>` +
+        `<td class="r">${x.cycle || "—"}</td>` +
+        `<td>${esc(x.lands_iso || "")}</td>` +
+        `<td class="r">${num(x.units)}</td>` +
+        `<td class="r">${num(x.plants)}</td>` +
+        `<td class="bf-meta">${esc(x.order_iso || "—")}${x.order_passed
+          ? ' <span style="color:var(--critical)">passed</span>' : ""}</td>` +
+        `<td class="bf-meta">${esc(x.covers_to || "")}${x.planting_weeks
+          ? ` <span class="pl-dim">${x.planting_weeks} wk</span>` : ""}</td>` +
+        `</tr>`).join("") +
+      `</tbody><tfoot><tr><th colspan="3">All cycles</th>` +
+      `<th class="r">${num(d.reduce((a, x) => a + (x.units || 0), 0))}</th>` +
+      `<th class="r">${num(d.reduce((a, x) => a + (x.plants || 0), 0))}</th>` +
+      `<th colspan="2"></th></tr></tfoot></table>`;
+  }
+
+  // What the chosen suppliers do to the plantings already on the plan. The
+  // week table above is the buying; this is the growing.
+  function calendarHtml(r) {
+    const rows = r.calendar || [];
+    if (!rows.length) return "";
+    const short = rows.filter((x) => x.short);
+    // One planting a week, none short, no block chosen yet: this is the week
+    // table above with a first-cut column, and saying it twice helps nobody.
+    // It is worth a table when a week carries several plantings, when one of
+    // them is cut short, or once blocks have been given out.
+    const weeks = new Set(rows.map((x) => x.planting_iso)).size;
+    if (!short.length && weeks === rows.length
+        && !rows.some((x) => x.block)) {
+      return `<p class="pl-note" style="margin-top:12px"><b>Every planting is ` +
+        `supplied in full</b> — ${rows.length} planting${
+          rows.length === 1 ? "" : "s"}, first cut ${
+          esc((rows[0] || {}).first_cut_iso || "")} to ${
+          esc((rows[rows.length - 1] || {}).first_cut_iso || "")}. The weeks ` +
+        `above are the same plantings, week by week.</p>`;
+    }
+    return `<div class="text-muted small" style="text-transform:uppercase;` +
+      `letter-spacing:.05em;margin:14px 0 4px">What it does to the planting ` +
+      `calendar</div>` +
+      `<p class="pl-note">${short.length
+        ? `<b style="color:var(--critical)">${short.length} of ${rows.length} ` +
+          `plantings are cut short</b> by what these suppliers hand over.`
+        : `<b>Every planting is supplied in full.</b>`} A week that is short is ` +
+      `shared out across the plantings in it.</p>` +
+      `<table class="pl-t"><thead><tr><th>Planting</th><th>Block</th>` +
+      `<th class="r">Plants planned</th><th class="r">Supplied</th>` +
+      `<th class="r">Short</th><th>First cut</th><th>Ordered from</th>` +
+      `</tr></thead><tbody>` +
+      rows.map((x) =>
+        `<tr${x.short ? ' style="background:#fdf3f4"' : ""}>` +
+        `<td>${esc(x.planting_iso)}</td>` +
+        `<td class="bf-meta">${esc(x.block || "—")}</td>` +
+        `<td class="r">${num(x.plants_planned)}</td>` +
+        `<td class="r">${num(x.plants_supplied)}</td>` +
+        `<td class="r"${x.short ? ' style="color:var(--critical)"' : ""}>${
+          x.short ? num(x.short) : "—"}</td>` +
+        `<td class="text-muted">${esc(x.first_cut_iso || "")}</td>` +
+        `<td class="bf-meta">${(x.ordered || []).map((o) =>
+          `${esc(o.supplier)} ${num(o.units)} <span class="pl-dim">${
+            esc(o.order_iso)}</span>${o.passed
+              ? ' <span style="color:var(--critical)">passed</span>' : ""}`
+          ).join("<br>") || (x.from_carry
+            ? `<span class="pl-dim">from stock in hand</span>` : "—")}</td>` +
+        `</tr>`).join("") +
+      `</tbody></table>`;
   }
 
   function allocRow(x, plan) {
@@ -8000,6 +9333,86 @@ table.pl-t tr.ls-arrive td:first-child{box-shadow:inset 3px 0 0 var(--violet)}
       <td class="bf-meta">${esc(ready)}</td>
       <td class="r">${x.plants ? num(x.plants) : "\u2014"}</td>
       <td><a class="pl-alloc-del" style="cursor:pointer" title="Remove">✕</a></td></tr>`;
+  }
+
+  // What the plan has on file about its own buying and raising. Read only:
+  // the deciding is on the planning board, and a second place to do it is how
+  // two screens come to disagree.
+  function loadAgreed() {
+    const box = $("pc-record");
+    if (!box || !S.plan) return Promise.resolve();
+    return call("agreed_record", { plan: S.plan }).then((r) => {
+      S.agreed = r;
+      if (!r || (!r.orders.length && !r.raisers.length)) {
+        box.innerHTML = `<p class="pl-empty">Nothing agreed yet. Choose the ` +
+          `suppliers and who raises the plants on the planning board, then ` +
+          `refresh.</p>`;
+        return;
+      }
+      const short = r.short;
+      box.innerHTML =
+        `<p class="pl-note">${r.procurement_plan
+          ? `<a href="/app/summer-flower-procurement-plan/${
+              encodeURIComponent(r.procurement_plan)}">${esc(r.procurement_plan)}</a> · `
+          : ""}${esc(r.procurement_status || "")}${
+          r.supply_confirmed ? " · supply agreed" : " · supply not agreed"}. ` +
+        `<b>${num(r.units_confirmed)}</b> of ${num(r.units_asked)} confirmed` +
+        (short ? ` — <span style="color:var(--critical)">${num(short)} short` +
+                 `</span>.` : `, the whole of it.`) + `</p>` +
+        (r.orders.length
+          ? `<table class="pl-t"><thead><tr><th>Wanted</th><th>From</th>` +
+            `<th class="r">We asked</th><th class="r">They confirmed</th>` +
+            `<th>Delivers</th><th>State</th></tr></thead><tbody>` +
+            r.orders.map((o) =>
+              `<tr><td>${esc(o.week_iso || "")}</td>` +
+              `<td>${esc(o.supplier || "—")}</td>` +
+              `<td class="r">${num(o.asked)}</td>` +
+              `<td class="r">${num(o.confirmed)}</td>` +
+              `<td>${esc(o.delivers || "")}</td>` +
+              `<td${/short/.test(o.state || "")
+                ? ' style="color:var(--critical)"' : ""}>${
+                esc(o.state || "")}</td></tr>`).join("") +
+            `</tbody></table>` : "") +
+        (r.raisers.length
+          ? `<div class="text-muted small" style="text-transform:uppercase;` +
+            `letter-spacing:.05em;margin:14px 0 4px">Who raises it</div>` +
+            `<table class="pl-t"><thead><tr><th>Type</th><th>Who</th>` +
+            `<th class="r">Share %</th><th class="r">Plants</th>` +
+            `<th class="r">Charge</th><th>Raised from</th>` +
+            `</tr></thead><tbody>` +
+            r.raisers.map((x) =>
+              `<tr><td>${esc(x.type || "")}</td><td>${esc(x.party || "")}</td>` +
+              `<td class="r">${num(x.share_pct)}</td>` +
+              `<td class="r">${num(x.plants)}</td>` +
+              `<td class="r">${x.amount ? num(Math.round(x.amount)) : "free"}</td>` +
+              `<td class="bf-meta">${esc(x.start_by || "")}` +
+              (x.propagation_plan
+                ? ` <a href="/app/summer-flower-propagation-plan/${
+                    encodeURIComponent(x.propagation_plan)}">${
+                    esc(x.propagation_plan)}</a>` : "") +
+              (x.purchase_order
+                ? ` <a href="/app/purchase-order/${
+                    encodeURIComponent(x.purchase_order)}">${
+                    esc(x.purchase_order)}</a>` : "") +
+              `</td></tr>`).join("") + `</tbody></table>` : "") +
+        ((r.arrivals || []).length
+          ? `<div class="text-muted small" style="text-transform:uppercase;` +
+            `letter-spacing:.05em;margin:14px 0 4px">When they bring the plants</div>` +
+            `<table class="pl-t"><thead><tr><th>Week</th><th>Who brings it</th>` +
+            `<th class="r">Plants handed over</th><th class="r">Still standing</th>` +
+            `<th>Starts</th></tr></thead><tbody>` +
+            r.arrivals.map((a) =>
+              `<tr><td>${esc(a.week_iso || "")}</td>` +
+              `<td>${esc(a.party || "")} <span class="pl-dim">${
+                esc(a.type || "")}</span></td>` +
+              `<td class="r">${num(a.handed)}</td>` +
+              `<td class="r">${num(a.standing)}</td>` +
+              `<td class="bf-meta">${esc(a.starts || "")}</td></tr>`).join("") +
+            `</tbody><tfoot><tr><th colspan="2">Season</th>` +
+            `<th class="r">${num(r.arrivals.reduce((x, a) => x + a.handed, 0))}</th>` +
+            `<th class="r">${num(r.arrivals.reduce((x, a) => x + a.standing, 0))}</th>` +
+            `<th></th></tr></tfoot></table>` : "");
+    }).catch((e) => { box.innerHTML = `<p class="pl-empty">${esc(e.message)}</p>`; });
   }
 
   function loadProcurement() {
@@ -8185,7 +9598,68 @@ table.pl-t tr.ls-arrive td:first-child{box-shadow:inset 3px 0 0 var(--violet)}
       .catch((e) => { box.innerHTML = `<p class="pl-empty">${esc(e.message)}</p>`; });
   }
 
+  // What the allocation commits us to, in the grower's units rather than the
+  // buyer's. A share of an order is a percentage; this is the plants it stands
+  // up, which is the number the plan is re-cut to when the order comes back
+  // short.
+  function renderImpact() {
+    const box = $("pc-impact");
+    if (!box) return;
+    const im = (S.dc || {}).impact;
+    if (!im || !im.plants_planned) { box.innerHTML = ""; return; }
+    const unitOf = (st) => (st || "units").toLowerCase();
+    const short = cintish(im.short_by_plants);
+    box.innerHTML =
+      `<div class="text-muted small" style="text-transform:uppercase;` +
+      `letter-spacing:.05em;margin:14px 0 4px">What this commits</div>` +
+      // Whose commitment. A procurement plan belonging to a sibling plan for
+      // the same variety and season is shown here deliberately, but its
+      // quantities answer THAT plan -- and unlabelled they read as this one's.
+      ((S.dc || {}).production_plan && S.plan
+         && (S.dc || {}).production_plan !== S.plan
+        ? `<p class="pl-note" style="color:var(--critical)">These figures are ` +
+          `<b>${esc((S.dc || {}).production_plan)}</b>'s, not this plan's. It buys the ` +
+          `same material for the same variety and season, so it is shown ` +
+          `here; what THIS plan asks for is on Materials Planning.</p>`
+        : "") +
+      `<p class="pl-note">` +
+      (im.answered
+        ? `<b>${num(im.units_given)} of ${num(im.units_asked)}</b> confirmed, ` +
+          `which stands up <b>${num(im.plants_landing)} of ` +
+          `${num(im.plants_planned)} plants</b>` +
+          (short ? ` — <span style="color:var(--critical)">${num(short)} ` +
+                   `plants fewer than the plan</span>. Approving the schedule ` +
+                   `revises the production plan to this figure.`
+                 : ` — the plan is covered.`)
+        : `Nothing confirmed yet. The plan asks for ` +
+          `<b>${num(im.units_asked)}</b> to stand up ` +
+          `<b>${num(im.plants_planned)} plants</b>; what each seller confirms ` +
+          `is what the plan is re-cut to.`) +
+      `</p>` +
+      `<table class="pl-t"><thead><tr><th>Supplier</th><th>Bought as</th>` +
+      `<th class="r">${esc(im.answered ? "Confirmed" : "To order")}</th>` +
+      `<th class="r">Plants it stands up</th><th class="r">Share of plan</th>` +
+      `<th class="r">Weeks</th><th>First</th></tr></thead><tbody>` +
+      (im.rows || []).map((x) =>
+        `<tr><td>${esc(x.supplier)}${x.placed
+            ? ` <span class="pl-dim">placed</span>` : ""}</td>` +
+        `<td>${esc(x.stage || "—")}</td>` +
+        `<td class="r">${num(x.units)} ${esc(unitOf(x.stage))}</td>` +
+        `<td class="r">${num(x.plants)}</td>` +
+        `<td class="r">${x.pct_of_plants}%</td>` +
+        `<td class="r">${num(x.weeks)}</td>` +
+        `<td>${esc(x.first_week || "—")}</td></tr>`).join("") +
+      `</tbody><tfoot><tr><th colspan="2">Total</th>` +
+      `<th class="r">${num(im.units_given)}</th>` +
+      `<th class="r">${num(im.plants_landing)}</th>` +
+      `<th class="r">${im.plants_planned
+          ? Math.round(100 * im.plants_landing / im.plants_planned) : 0}%</th>` +
+      `<th colspan="2"></th></tr></tfoot></table>`;
+  }
+
   function renderDeliveries() {
+    // Drawn first, so it is there on the paths below that return early.
+    renderImpact();
     const box = $("pc-deliveries");
     if (!box) return;
     const orders = (S.dc && S.dc.orders) || [];
@@ -8206,6 +9680,12 @@ table.pl-t tr.ls-arrive td:first-child{box-shadow:inset 3px 0 0 var(--violet)}
     box.innerHTML = orders.map((o) => {
       const ro = !o.editable;
       const sellers = o.sellers || [];
+      // Who an unplaced week is actually split between. "by share" named
+      // nobody, so a screen with two sellers on it read as if it had none.
+      const shares = (o.seller_shares || []).filter((x) => x.supplier);
+      const splitText = shares.length > 1
+        ? shares.map((x) => `${x.supplier} ${Math.round(x.share_pct)}%`).join(" + ")
+        : (shares.length === 1 ? shares[0].supplier : "by share");
       const unit = (o.unit || "units").toLowerCase();
       const rows = o.lines.map((L) => {
         const moved = L.week && L.asked_week && L.week !== L.asked_week;
@@ -8213,17 +9693,27 @@ table.pl-t tr.ls-arrive td:first-child{box-shadow:inset 3px 0 0 var(--violet)}
         return `<tr data-line="${esc(L.name)}">` +
           `<td>${esc(L.asked_week || "\u2014")}</td>` +
           (sellers.length
-            ? `<td>${ro || sellers.length < 2 ? esc(L.supplier || sellers[0] || "\u2014")
-                : `<select class="dc-sup">${sellers.map((sp) =>
+            ? `<td>${ro || sellers.length < 2
+                ? esc(L.supplier || (sellers.length < 2 ? sellers[0] : "") || splitText)
+                : `<select class="dc-sup">` +
+                  // A week nobody has placed with one seller is split between
+                  // them all by the shares on the allocation, and the option
+                  // now names them: "by share" on its own told nobody who.
+                  `<option value=""${L.supplier ? "" : " selected"}>` +
+                  `${esc(splitText)}</option>` +
+                  sellers.map((sp) =>
                     `<option${sp === L.supplier ? " selected" : ""}>${esc(sp)}</option>`
-                  ).join("")}</select>`}</td>`
+                  ).join("") + `</select>`}</td>`
             : "") +
           `<td class="r">${num(L.asked_qty)}</td>` +
           `<td class="r">${ro ? num(L.qty)
             : `<input class="dc-q" type="number" min="0" step="1" value="${L.qty}" ` +
               `style="width:9em;text-align:right">`}</td>` +
-          `<td>${ro ? fdate(L.schedule_date)
-            : `<input class="dc-d" type="date" value="${esc(L.schedule_date || "")}">`}</td>` +
+          // Deliveries are agreed by week, never by the day: a supplier who
+          // says "week 12" was being asked to pick a Monday.
+          `<td>${ro ? esc(L.schedule_week || weekOf(L.schedule_date) || "\u2014")
+            : `<input class="dc-w" type="week" style="width:9.5em" ` +
+              `value="${esc(L.schedule_week || weekOf(L.schedule_date) || "")}">`}</td>` +
           `<td>${short ? `<span style="color:var(--critical)">short ${num(L.asked_qty - L.qty)}</span>`
                 : moved ? `<span style="color:var(--warning)">moved to ${esc(L.week)}</span>`
                 : `<span class="pl-dim">as asked</span>`}</td>` +
@@ -8264,22 +9754,58 @@ table.pl-t tr.ls-arrive td:first-child{box-shadow:inset 3px 0 0 var(--violet)}
               `data-o="${esc(o.purchase_order || o.requirement_of)}">Save</button> ` +
               `<button class="btn btn-xs btn-primary dc-confirm" ` +
               `data-o="${esc(o.purchase_order || o.requirement_of)}">` +
-              `${o.requirement_of ? "Confirm and raise the order" : "Confirm this schedule"}` +
+              `${o.requirement_of ? "Confirm and save to the plan" : "Confirm this schedule"}` +
               `</button> <span class="pl-dim">` +
               `${o.requirement_of
-                 ? "Nothing is ordered until this is confirmed \u2014 what is raised is what the supplier agreed to."
+                 ? "The plan is re-cut to what they agreed to and the plantings "
+                   + "sized to it. Nothing is ordered here \u2014 the requests and "
+                   + "orders are raised when the procurement plan is approved."
                  : "Confirming submits the order."}</span></div>`);
     }).join("");
     bindDeliveries();
   }
 
+  // ISO week <-> the Monday of that week. The screen works in weeks; the
+  // order still carries a date, so one is turned into the other here.
+  function weekOf(d) {
+    if (!d) return "";
+    const t = new Date(d + "T00:00:00");
+    if (isNaN(t)) return "";
+    const x = new Date(Date.UTC(t.getFullYear(), t.getMonth(), t.getDate()));
+    const dow = x.getUTCDay() || 7;
+    x.setUTCDate(x.getUTCDate() + 4 - dow);
+    const y0 = new Date(Date.UTC(x.getUTCFullYear(), 0, 1));
+    const wk = Math.ceil((((x - y0) / 86400000) + 1) / 7);
+    return `${x.getUTCFullYear()}-W${String(wk).padStart(2, "0")}`;
+  }
+
+  function mondayOf(w) {
+    const m = /^(\d{4})-W(\d{2})$/.exec(w || "");
+    if (!m) return null;
+    const year = Number(m[1]), week = Number(m[2]);
+    const jan4 = new Date(Date.UTC(year, 0, 4));
+    const dow = jan4.getUTCDay() || 7;
+    const mon = new Date(jan4);
+    mon.setUTCDate(jan4.getUTCDate() - (dow - 1) + (week - 1) * 7);
+    return mon.toISOString().slice(0, 10);
+  }
+
   function dcRows(table) {
-    return [...table.querySelectorAll("tbody tr")].map((tr) => ({
-      name: tr.dataset.line,
-      qty: flt((tr.querySelector(".dc-q") || {}).value),
-      schedule_date: (tr.querySelector(".dc-d") || {}).value || null,
-      supplier: (tr.querySelector(".dc-sup") || {}).value || null,
-    }));
+    return [...table.querySelectorAll("tbody tr")].map((tr) => {
+      const sel = tr.querySelector(".dc-sup");
+      const row = {
+        name: tr.dataset.line,
+        qty: flt((tr.querySelector(".dc-q") || {}).value),
+        // The week box answers "2026-W12"; the order wants that week's Monday.
+        schedule_date: mondayOf((tr.querySelector(".dc-w") || {}).value) || null,
+        schedule_week: (tr.querySelector(".dc-w") || {}).value || null,
+      };
+      // Sent only where the week has a seller box. An empty string is an
+      // answer -- split this week by the shares -- and omitting the key
+      // leaves whatever the row already says alone.
+      if (sel) row.supplier = sel.value;
+      return row;
+    });
   }
 
   function bindDeliveries() {
@@ -8318,7 +9844,22 @@ table.pl-t tr.ls-arrive td:first-child{box-shadow:inset 3px 0 0 var(--violet)}
             .then(() => req
               ? callDc("confirm_and_raise", { procurement_plan: b.dataset.o })
               : callDc("confirm", { purchase_order: b.dataset.o }))
-            .then((r) => { S.dc = r; renderDeliveries(); loadProcurement(); })
+            .then((r) => {
+              S.dc = r;
+              renderDeliveries();
+              // Confirming can revise the production plan into a new document.
+              // The screen follows it, because everything below -- the orders,
+              // the plantings, the budget -- now hangs off the revision.
+              if (r && r.revised_to && r.revised_to !== S.plan) {
+                const u = new URL(location.href);
+                u.searchParams.set("plan", r.revised_to);
+                u.hash = location.hash || "#procurement";
+                location.href = u.toString();
+                location.reload();
+                return;
+              }
+              loadProcurement();
+            })
             .catch((e) => { b.disabled = false; frappe.msgprint(esc(e.message)); });
         });
     }));
@@ -8330,15 +9871,43 @@ table.pl-t tr.ls-arrive td:first-child{box-shadow:inset 3px 0 0 var(--violet)}
     if (!r || r.error || !(r.plans || []).length) {
       $("pc-sub").textContent = "";
       $("pc-tiles").innerHTML = "";
-      body.innerHTML = `<p class="pl-empty">${esc(
-        (r && r.error) || "No procurement plan for this production plan yet.")}</p>`;
+      // A plan that was revised is not a plan that never existed. Say where it
+      // went and offer the revision, rather than reporting nothing was bought.
+      const gone = r && r.revised_to
+        ? `This plan was revised. What was bought sits on `
+          + `<a href="#" data-goplan="${esc(r.revised_to)}">${esc(r.revised_to)}</a>.`
+        : null;
+      body.innerHTML = gone
+        ? `<p class="pl-empty">${gone}</p>`
+        : `<p class="pl-empty">${esc(
+            (r && r.error) || "No procurement plan for this production plan yet.")}</p>`;
       $("pc-alloc").innerHTML = "";
       if ($("pc-buying")) $("pc-buying").innerHTML = "";
+      // The commitment card belongs to a schedule that is no longer on screen.
+      if ($("pc-impact")) $("pc-impact").innerHTML = "";
+      if ($("pc-deliveries")) $("pc-deliveries").innerHTML = "";
+      const go = body.querySelector("[data-goplan]");
+      if (go) {
+        go.addEventListener("click", (e) => {
+          // The plan picker is built on boot, so the revision is opened the way
+          // a link to it would be: through the URL the page reads its scope from.
+          e.preventDefault();
+          const u = new URL(location.href);
+          u.searchParams.set("plan", go.dataset.goplan);
+          u.hash = location.hash || "#procurement";
+          location.href = u.toString();
+          location.reload();
+        });
+      }
       return;
     }
     const plans = r.plans;
+    const strays = plans.filter((p) => p.for_another_revision);
     $("pc-sub").textContent = `${plans.length} plan${plans.length === 1 ? "" : "s"}`
-      + ` for ${r.plan}`;
+      + ` for ${r.plan}`
+      + (strays.length
+          ? ` — bought on ${[...new Set(strays.map((p) => p.production_plan))].join(", ")}`
+          : "");
     // TC and roots are bought on separate plans for the same season, so the
     // tiles sum across them rather than describing whichever happens to be first.
     const units = plans.reduce((x, p) => x + (p.total_units_to_order || 0), 0);
@@ -8355,13 +9924,26 @@ table.pl-t tr.ls-arrive td:first-child{box-shadow:inset 3px 0 0 var(--violet)}
                      : "in time",
              c: late ? "--critical" : "--good" }),
     ].join("");
-    body.innerHTML = `<table class="pl-t"><thead><tr>
+    // Where the buying really sits, said once above the table rather than only
+    // in a pill: a plan revised into a new document, or a sibling plan for the
+    // same variety and season, is still this variety's material being bought.
+    const strayNote = strays.length
+      ? `<p class="pl-note">Bought on ${
+          [...new Set(strays.map((p) => esc(p.production_plan)))].join(", ")}${
+          strays.some((p) => p.foreign)
+            ? " — another plan for this variety, farm and season, so it is shown here but edited there."
+            : ", the revision of this plan."}</p>`
+      : "";
+    body.innerHTML = strayNote + `<table class="pl-t"><thead><tr>
       <th>Plan</th><th>Bought as</th><th>Method</th><th>Supplier</th>
       <th class="r">Units</th><th class="r">Plants to stand</th>
       <th class="r">Beds</th><th>Order by</th><th>Status</th>
     </tr></thead><tbody>${plans.map((p) =>
       `<tr${p.orders_late ? ' class="pl-chosen"' : ""}>` +
-      `<td><a href="/app/summer-flower-procurement-plan/${encodeURIComponent(p.name)}">${esc(p.name)}</a></td>` +
+      `<td><a href="/app/summer-flower-procurement-plan/${encodeURIComponent(p.name)}">${esc(p.name)}</a>${
+        p.for_another_revision
+          ? ` <span class="pill">on ${esc(p.production_plan)}</span>` : ""}${
+        p.cancelled ? ` <span class="pill">cancelled</span>` : ""}</td>` +
       `<td>${esc(p.entry_stage || "\u2014")}</td>` +
       `<td>${esc(p.method || "\u2014")}</td>` +
       `<td>${esc(p.supplier || "\u2014")}</td>` +
@@ -8375,9 +9957,18 @@ table.pl-t tr.ls-arrive td:first-child{box-shadow:inset 3px 0 0 var(--violet)}
 
     if (plans.some((p) => p.docstatus === 0)) renderAllocEditor(r);
     else renderAllocation(r.allocations, null, null, "pc-alloc", null);
-    renderSellerEditor(r).then((edited) => {
-      if (!edited) renderBuying(r.buying || []);
-    });
+    // Who sells it is chosen once, on the supply card above: cycles for one
+    // house and an order to another was two answers to one question.
+    renderBuying(r.buying || []);
+    // Said after the table is drawn, because the table writes the same box.
+    const buying = $("pc-buying");
+    if (buying) {
+      buying.insertAdjacentHTML("afterbegin",
+        `<p class="pl-note">The sellers and their shares are chosen once, on ` +
+        `<b>Suppliers and their cycles</b> above: change them there and save, ` +
+        `and this follows. Cycles for one supplier and an order to another was ` +
+        `two answers to one question.</p>`);
+    }
   }
 
   function setTab(name, fromHash) {
@@ -8386,10 +9977,24 @@ table.pl-t tr.ls-arrive td:first-child{box-shadow:inset 3px 0 0 var(--violet)}
     if (!fromHash && location.hash.slice(1) !== name) {
       history.replaceState(null, "", "#" + name);
     }
+    S.tab = name;
+    const group = GROUP_OF[name] || "plan";
     document.querySelectorAll(".pl-tabs button").forEach((b) => {
-      const on = b.dataset.tab === name;
+      const on = b.dataset.group === group;
       b.classList.toggle("is-on", on); b.setAttribute("aria-selected", on);
+      // The step reopens on the page last used in it.
+      if (on) b.dataset.tab = name;
     });
+    const pages = (GROUPS.find(([g]) => g === group) || [null, []])[1];
+    const sub = $("pl-subtabs");
+    if (sub) {
+      sub.innerHTML = pages.length > 1
+        ? pages.map(([p, label]) => `<button type="button" data-sub="${p}"`
+            + ` class="${p === name ? "is-on" : ""}">${label}</button>`).join("")
+        : "";
+      sub.querySelectorAll("[data-sub]").forEach((b) =>
+        b.addEventListener("click", () => setTab(b.dataset.sub)));
+    }
     document.querySelectorAll(".pl-pane").forEach((p) =>
       p.classList.toggle("is-on", p.dataset.pane === name));
     applyTabFilters(name);
@@ -8421,21 +10026,60 @@ table.pl-t tr.ls-arrive td:first-child{box-shadow:inset 3px 0 0 var(--violet)}
       // Not the box's value on a scope change: that figure belongs to the crop
       // being left behind, and passing it sizes the new one's order to it.
       loadTc(S.scopeChanged ? null : (q && q.value) || null).catch(bad);
+      // The supply card belongs to the same question as the material card:
+      // what has to be bought. It is rebuilt on a scope change like the rest.
+      if (S.scopeChanged) { S.sup = null; S.supOut = null; }
+      loadSupPick().catch(bad);
+      // The allocation cards live here now, so the tab that shows them loads
+      // them. The procurement tab keeps its own copy of the same call.
+      loadProcurement().catch(bad);
     }
     if (name === "plan") {
+      loadGlance();
       Promise.all([loadChain(), loadTc(), loadWhatIf()]).then(renderPlanTab).catch(bad);
     }
-    if (name === "procurement") loadProcurement().catch(bad);
-    if (name === "propagation") loadPropagation().catch(bad);
+    if (name === "procurement") {
+      loadProcurement().catch(bad);
+      loadAgreed().catch(bad);
+    }
+    if (name === "propagation") {
+      loadPropagation().catch(bad);
+      const who = $("pg-who");
+      if (who && window.sfPropagation) {
+        if (!S.plan) who.innerHTML = `<p class="pl-empty">Choose a plan.</p>`;
+        else window.sfPropagation.load(who, S.plan, (m, a) => new Promise((res, rej) => frappe.call({
+          method: m, args: a, callback: (r) => res(r && r.message),
+          error: (r) => rej(new Error((r && r.responseJSON && r.responseJSON.exception) || "failed")) })),
+          { editable: true });
+      }
+    }
     if (name === "harvest") loadCycles().catch(bad);
     if (name === "review") {
       loadReview().then(loadPlanState).then(loadChain).catch(bad);
     }
   }
 
+  // The plan at a glance, drawn by the same script as the plan form's first page.
+  function loadGlance() {
+    const el = $("pn-glance");
+    if (!el || !window.sfPlanOverview) return;
+    if (!S.plan) { el.innerHTML = `<p class="pl-empty">Choose a plan.</p>`; return; }
+    const go = (m, a) => new Promise((res, rej) => frappe.call({
+      method: m, args: a, callback: (r) => res(r && r.message),
+      error: (r) => rej(new Error((r && r.responseJSON && r.responseJSON.exception) || "failed")) }));
+    window.sfPlanOverview.load(el, S.plan, go, { editable: true });
+  }
+
+  // Charts in the folded cards measure their width when drawn; drawn folded
+  // they come out at the floor width, so they are drawn again when opened.
+  document.addEventListener("toggle", (ev) => {
+    if (ev.target && ev.target.id === "pn-more" && ev.target.open && S.dv) {
+      renderDemandVsProduction(scoped().weeks, !!(S.dv && S.dv.tc_committed));
+    }
+  }, true);
+
   function openTab() {
-    const b = document.querySelector(".pl-tabs button.is-on");
-    return (b && b.dataset.tab) || "overview";
+    return S.tab || "plan";
   }
 
   function toggleGroup(pairs, key, cb) {
@@ -8507,47 +10151,6 @@ table.pl-t tr.ls-arrive td:first-child{box-shadow:inset 3px 0 0 var(--violet)}
             onSubmit: (v) => fire(v.r),
           });
         } else { fire(); }
-        return;
-      }
-      // Not `pa`: that name is taken further down this same handler by the
-      // [data-plan] branch, and a redeclaration kills the whole script.
-      const pact = ev.target.closest("[data-pa]");
-      if (pact && S.pg && S.pg.propagation_plan) {
-        const k = pact.dataset.pa;
-        if (k === "new") { S.paOpen = true; renderActuals(); }
-        else if (k === "cancel") { S.paOpen = false; renderActuals(); }
-        else if (k === "save") { paSave(); }
-        else if (k === "accept") {
-          // Confirmed, because it writes records against forward weeks. The
-          // page uses window.confirm for the other writes of this weight.
-          if (window.confirm(
-              `Add ${num(S.pg.actuals.replan_cover)} plants across the weeks ` +
-              `still to come, to cover the ${num(S.pg.actuals.carried_short)} ` +
-              `the closed weeks are short?\n\nNothing already delivered ` +
-              `changes, and no week goes past its variance band.`)) {
-            paAccept();
-          }
-        }
-        return;
-      }
-      const pg = ev.target.closest("[data-pg]");
-      if (pg && S.pg) {
-        const k = pg.dataset.pg, nm = S.pg.propagation_plan;
-        const after = (msg) => (r) => { toast(msg(r)); loadPropagation(); loadChain(); };
-        if (k === "reject") {
-          formModal({ title: "Reject " + nm,
-            fields: [{ name: "r", label: "Reason", type: "text", required: true }],
-            submitLabel: "Reject",
-            onSubmit: (v) => run("act", { doctype: "Summer Flower Propagation Plan",
-              name: nm, action: "reject", reason: v.r },
-              after(() => `${nm} rejected.`)) });
-        } else {
-          const map = { submit: "submit_for_approval", approve: "approve",
-                        batch: "create_motherstock_batch",
-                        requests: "create_seedling_requests" };
-          run("act", { doctype: "Summer Flower Propagation Plan", name: nm,
-                       action: map[k] }, after(() => `${nm}: ${k} done.`));
-        }
         return;
       }
       // Alter and re-agree the plan without leaving the tab. Regenerate is only
@@ -8649,6 +10252,38 @@ table.pl-t tr.ls-arrive td:first-child{box-shadow:inset 3px 0 0 var(--violet)}
     });
 
     // Hand-set a weekly target on blur, so typing does not fire a write per keystroke.
+    // Naming a house is not the same as recalculating: what each delivery
+    // carries still waits for Recalculate, but the name belongs to the screen
+    // the moment it is chosen. It was only read on the next click anywhere in
+    // the card, so the delivery columns and the season board went on saying
+    // House 1 over a supplier the farm had already picked.
+    const supBox = $("sup-pick");
+    if (supBox) {
+      supBox.addEventListener("change", (ev) => {
+        const cls = ev.target.classList;
+        if (!cls) return;
+        // A name, a share, a rhythm or a lead time. All four change what the
+        // schedule says, and the two on the right were not listened for at all,
+        // so typing a different cycle moved nothing on the card.
+        if (!cls.contains("sup-name") && !cls.contains("sup-share")
+            && !cls.contains("sup-count") && !cls.contains("sup-lead")) return;
+        readSupPick();
+        reloadDropSchedule();
+        loadBoard();
+      });
+    }
+
+    // Hand one consignment to another house. Only the row changes: no
+    // quantity moves and no week moves, so the plan is not redrawn under it.
+    $("pl-root").addEventListener("change", (ev) => {
+      const sel = ev.target.closest("select.cons-sup");
+      if (!sel) return;
+      callSupply("set_consignment_supplier",
+                 { plan: S.plan, row: sel.dataset.row, supplier: sel.value })
+        .then((r) => { toast((r && r.note) || "Supplier changed."); loadDetail(); })
+        .catch((e) => { toast(esc(e.message || String(e)), true); loadDetail(); });
+    });
+
     $("pl-root").addEventListener("change", (ev) => {
       const t = ev.target.closest("input.tgt");
       if (!t) return;
@@ -8817,6 +10452,17 @@ table.pl-t tr.ls-arrive td:first-child{box-shadow:inset 3px 0 0 var(--violet)}
       toggleGroup([["pp-by-plant", "plant"], ["pp-by-uproot", "uproot"]],
         "ppBasis", renderPlanting);
 
+      // The second-half figure is a decision, so it is kept on the plan the
+      // moment it is made rather than living in the box until something else
+      // happens to save.
+      const q2 = $("sup-2nd");
+      if (q2) {
+        q2.addEventListener("change", () => {
+          q2.dataset.touched = 1;
+          reloadDropSchedule(true);
+        });
+      }
+
       $("f-season").addEventListener("change", (e) => {
         S.season = e.target.value;
         // Narrow the plan list to that year and load whichever plan it lands on.
@@ -8840,6 +10486,24 @@ table.pl-t tr.ls-arrive td:first-child{box-shadow:inset 3px 0 0 var(--violet)}
         S.week = e.target.value; renderAllPanes();
       });
       $("bf-block").addEventListener("change", (e) => { S.bfBlock = e.target.value; renderBlocks(); });
+      const rec = $("pc-record");
+      if (rec && rec.closest(".pl-card")) {
+        rec.closest(".pl-card").addEventListener("click", (e) => {
+          const b = e.target.closest('[data-pc="pull"]');
+          if (!b) return;
+          b.disabled = true;
+          call("pull_procurement", { plan: S.plan })
+            .then((r) => {
+              toast(`Brought back ${r.orders} order line${
+                r.orders === 1 ? "" : "s"} and ${r.raisers} raiser${
+                r.raisers === 1 ? "" : "s"}.`);
+              return loadAgreed();
+            })
+            .catch((err) => toast(esc(err.message), true))
+            .then(() => { b.disabled = false; });
+        });
+      }
+
       $("po-flow").addEventListener("click", (e) => {
         const st = e.target.closest("[data-po]");
         if (st) setTab(st.dataset.po);
@@ -8856,6 +10520,192 @@ table.pl-t tr.ls-arrive td:first-child{box-shadow:inset 3px 0 0 var(--violet)}
         S.wiProp = parseInt($("wi-prop").value, 10) || 0;
         loadWhatIf();
       });
+      const supCard = $("sup-pick") && $("sup-pick").closest(".pl-card");
+      if (supCard) {
+        supCard.addEventListener("click", (e) => {
+          const b = e.target.closest("[data-sup]");
+          if (b) {
+            if (b.dataset.sup === "add") {
+              readSupPick();
+              S.sup.push(blankSup());
+              evenShares(S.sup);
+              syncHouses();
+              renderDropSchedule();
+              renderSupPick();
+              runSupply();
+              return;
+            }
+            if (b.dataset.sup === "reset") {
+              S.sup = null; S.supOut = null; loadSupPick();
+              return;
+            }
+            if (b.dataset.sup === "suggest") {
+              if (!S.plan) { toast("No plan in scope.", true); return; }
+              const houses = Math.max(1, Math.min(12,
+                Number(($("sup-houses") || {}).value)
+                  || (S.supStated || {}).suppliers || 1));
+              const wait = Math.max(0,
+                Number(($("sup-wait") || {}).value) || 0);
+              call("suggest_supply", { plan: S.plan, houses: houses,
+                                       max_wait_weeks: wait })
+                .then((r) => {
+                  if (!((r.picks || []).length)) {
+                    toast(r.reason || "Nothing to suggest.", true); return;
+                  }
+                  // The names are left blank on purpose: what has to arrive
+                  // and when is arithmetic, who brings it is the farm's call.
+                  S.sup = r.picks.map((x) => ({ ...x, cycles: [] }));
+                  S.supSuggest = r;
+                  if (r.from_protocol) S.supStated = r.from_protocol;
+                  syncHouses();
+                  showStated();
+                  renderDropSchedule();
+                  renderSupPick();
+                  runSupply();
+                  toast(`${r.deliveries} deliveries across ${houses} supplier`
+                    + `${houses === 1 ? "" : "s"} — pick who brings them.`);
+                })
+                .catch((e) => toast(esc(e.message), true));
+              return;
+            }
+            if (b.dataset.sup === "adopt") {
+              if (!S.plan) { toast("No plan in scope.", true); return; }
+              const picks = readSupPick().filter((p) => p.supplier);
+              if (!picks.length) { toast("Pick a supplier first.", true); return; }
+              // The saved rows are what travels, not what is on screen
+              // unsaved: adopting a house the plan itself is not grown on is
+              // how a protocol comes to name somebody nobody ever planned for.
+              frappe.confirm(
+                __("Write these {0} supplier(s) and their cycles onto the "
+                   + "protocol as its default? Save the supply first if you "
+                   + "have changed it here.", [picks.length]),
+                () => call("adopt_to_protocol", { plan: S.plan })
+                  .then((r) => {
+                    toast(r.note || "Protocol updated.");
+                    loadSupPick();
+                  })
+                  .catch((e) => toast(esc(e.message), true)));
+              return;
+            }
+            if (b.dataset.sup === "csv") {
+              if (!S.plan) { toast("No plan in scope.", true); return; }
+              window.open("/api/method/upande_summer_flowers.summer_flowers."
+                + "supply_cycles.consignments_csv?plan="
+                + encodeURIComponent(S.plan), "_blank");
+              return;
+            }
+            if (b.dataset.sup === "save" || b.dataset.sup === "confirm") {
+              const picks = readSupPick().filter((p) => p.supplier);
+              if (!picks.length) { toast("Pick a supplier first.", true); return; }
+              const agree = b.dataset.sup === "confirm";
+              const go = () => call("save_supply", {
+                plan: S.plan, picks: JSON.stringify(picks), confirm: agree ? 1 : 0,
+              }).then((r) => {
+                S.supOut = r;
+                S.supSaved = { confirmed: r.confirmed, confirmed_on: null,
+                               confirmed_by: null };
+                renderSupply();
+                // The material card above is drawn from what was agreed, so it
+                // is redrawn: saving a supply that changed nothing on screen is
+                // how somebody comes to doubt whether it saved at all.
+                loadTc().catch(() => {});
+                toast(agree ? "Supply agreed. The plan can be sent for approval."
+                            : "Supply saved — the plan above now follows it.");
+              }).catch((e) => toast(esc(e.message), true));
+              if (!agree) { go(); return; }
+              // Confirming is the gate on approval, so it is asked for.
+              frappe.confirm(
+                __("Agree these suppliers and their cycles? The plan will be "
+                   + "grown from what they hand over, and it cannot be sent "
+                   + "for approval until this is agreed."),
+                go);
+              return;
+            }
+            readSupPick(); runSupply(); loadBoard();
+            return;
+          }
+          if (e.target.classList.contains("sup-del")) {
+            readSupPick();
+            S.sup.splice(+e.target.closest(".pl-sup-row").dataset.i, 1);
+            if (!S.sup.length) S.sup = [blankSup()];
+            evenShares(S.sup);
+            syncHouses();
+            renderDropSchedule();
+            renderSupPick();
+            runSupply();
+            return;
+          }
+          if (e.target.classList.contains("sup-cycle-add")) {
+            readSupPick();
+            const p = S.sup[+e.target.closest(".pl-sup-row").dataset.i];
+            frappe.prompt([
+              { fieldname: "week_iso", label: "Lands in week", fieldtype: "Data",
+                reqd: 1,
+                description: "As 2028-W02. The weeks between this delivery and "
+                  + "the next one are the plantings it has to carry." },
+            ], (vals) => {
+              const wk = String(vals.week_iso || "").trim().toUpperCase();
+              if (!/^\d{4}-W\d{1,2}$/.test(wk)) {
+                toast("A week reads as 2028-W02.", true); return;
+              }
+              p.weeks = [...new Set([...(p.weeks || []), wk])].sort();
+              runSupply();
+            }, "Add a delivery week", "Add");
+            return;
+          }
+          const dAdd = e.target.closest(".sup-dadd");
+          const dEdit = e.target.closest(".sup-dedit");
+          const dDel = e.target.closest(".sup-ddel");
+          if (dAdd || dEdit) {
+            const wk = (dAdd || dEdit).dataset.week;
+            const row = dEdit ? dEdit.dataset.row : null;
+            frappe.prompt([
+              { fieldname: "week_iso", label: "Week", fieldtype: "Data",
+                default: wk, reqd: 1,
+                description: "The week it lands, as 2026-W12." },
+              { fieldname: "units", label: "Units", fieldtype: "Int", reqd: 1,
+                default: dEdit ? Number(dEdit.dataset.units) : null },
+              { fieldname: "supplier", label: "From", fieldtype: "Link",
+                options: "Supplier" },
+              { fieldname: "note", label: "Note", fieldtype: "Small Text" },
+            ], (vals) => {
+              call("save_delivery", { plan: S.plan, row: row, ...vals })
+                .then(() => { runSupply(); toast("Delivery saved."); })
+                .catch((err) => toast(esc(err.message), true));
+            }, dEdit ? "Change this delivery" : "Add a delivery",
+               dEdit ? "Save" : "Add");
+            return;
+          }
+          if (dDel) {
+            frappe.confirm(__("Remove this delivery?"), () =>
+              call("delete_delivery", { plan: S.plan, row: dDel.dataset.row })
+                .then(() => { runSupply(); toast("Delivery removed."); })
+                .catch((err) => toast(esc(err.message), true)));
+            return;
+          }
+          if (e.target.classList.contains("sup-cdel")) {
+            readSupPick();
+            const row = e.target.closest(".pl-sup-row");
+            const p = S.sup[+row.dataset.i];
+            const j = +e.target.closest("tr").dataset.j;
+            if ((p.weeks || []).length <= 1) {
+              toast("A supplier needs at least one delivery.", true); return;
+            }
+            p.weeks = (p.weeks || []).filter((w, k) => k !== j);
+            p.cycles.splice(j, 1);
+            // Recalculated, not just redrawn: dropping a delivery moves the
+            // weeks it carried onto the one before it, and the quantities have
+            // to follow or the card shows a plan nobody could run.
+            runSupply();
+          }
+        });
+        // Typing is the point of the card, so a change recalculates without
+        // anybody having to find the button.
+        supCard.addEventListener("change", (e) => {
+          if (e.target.closest(".pl-sup-row")) { readSupPick(); runSupply(); }
+        });
+      }
+
       $("tc-tiles").parentElement.addEventListener("click", (e) => {
         const b = e.target.closest("[data-tc]");
         if (!b) return;
@@ -9113,7 +10963,7 @@ table.pl-t tr.ls-arrive td:first-child{box-shadow:inset 3px 0 0 var(--violet)}
       showChooser(!(S.variety || S.plan));
       $("asof").textContent = "As of " + frappe.datetime.get_today();
       const want = (location.hash || "").slice(1);
-      setTab(TABS.includes(want) ? want : "overview", true);
+      setTab(TABS.includes(want) ? want : "plan", true);
     }).catch((e) => {
       $("pl-loading").innerHTML = '<span class="warn">' +
         esc("Could not load: " + (e.message || e)) + "</span>";

@@ -15,6 +15,9 @@ frappe.ui.form.on("Summer Flower Production Plan", {
 
 		if (frm.is_new()) return;
 
+		render_overview(frm);
+		render_propagation(frm);
+		render_procurement(frm);
 		render_sheet(frm);
 		draw_calendar(frm);
 		// Seven buttons across a toolbar is a list nobody reads. One dropdown,
@@ -52,7 +55,7 @@ frappe.ui.form.on("Summer Flower Production Plan", {
 		if (frm.doc.docstatus === 0) {
 			frm.add_custom_button(__("Regenerate"), () => {
 				frappe.confirm(
-					__("Rebuild the weekly grid and planting proposals from current demand and plantings?"),
+					__("Rebuild the weekly grid and planting proposals from current demand and plantings? Unapproved edits on the Crop Protocol are approved first, so the rebuild uses them."),
 					() =>
 						frm
 							.call({
@@ -115,9 +118,10 @@ frappe.ui.form.on("Summer Flower Production Plan", {
 		}
 
 		set_headline(frm);
-		// A submitted plan never runs validate again, so its stored verdict is
-		// frozen at approval. Ask for the live one.
-		if (frm.doc.docstatus === 1) {
+		// A submitted plan never runs validate again, and a draft only on save,
+		// so the stored verdict misses crop cycles loaded since. Ask for the
+		// live one; set_headline leaves the stale warning to this.
+		if (!frm.is_new() && frm.doc.docstatus < 2) {
 			frm.call({ doc: frm.doc, method: "get_protocol_freshness" }).then((r) => {
 				const f = r.message || {};
 				if (f.stale) {
@@ -146,16 +150,6 @@ frappe.ui.form.on("Summer Flower Production Plan", {
 function set_headline(frm) {
 	const parts = [];
 
-	if (frm.doc.protocol_stale) {
-		frm.dashboard.add_comment(
-			__("These numbers were built on an older reading of {0}. Regenerate to apply it.", [
-				frm.doc.protocol,
-			]),
-			"orange",
-			true
-		);
-	}
-
 	if (frm.doc.total_demand_stems) {
 		parts.push(
 			__("Coverage {0}%", [format_number(frm.doc.coverage_pct, null, 1)])
@@ -182,17 +176,51 @@ function set_headline(frm) {
 	if (!parts.length) return;
 
 	const indicator = frm.doc.weeks_in_deficit ? "orange" : "green";
-	frm.dashboard.set_headline(parts.join(" &nbsp;·&nbsp; "), indicator);
+	frm.dashboard.set_headline(parts.join("  ·  "), indicator);
+}
 
-	if (frm.doc.weeks_in_deficit) {
-		frm.dashboard.add_comment(
-			__(
-				"Weekly variance swings hard because a whole block flushes in one week. Read the Monthly tab for the reliable picture."
-			),
-			"blue",
-			true
-		);
-	}
+// The procurement plan: saved as a draft from here, submitted with the plan.
+function render_procurement(frm) {
+	const field = frm.get_field("procurement_html");
+	if (!field) return;
+	frappe.require(["/assets/upande_crop_material_planning/js/sf_plan_overview.js",
+		"/assets/upande_crop_material_planning/js/sf_procurement.js"], () => {
+		window.sfProcurement.load(field.$wrapper[0], frm.doc.name, null, {
+			editable: frm.doc.docstatus === 0,
+		});
+	});
+}
+
+// Who propagates and their deliveries to the farm: choose who, the rest follows.
+function render_propagation(frm) {
+	const field = frm.get_field("propagation_html");
+	if (!field) return;
+	frappe.require(["/assets/upande_crop_material_planning/js/sf_plan_overview.js",
+		"/assets/upande_crop_material_planning/js/sf_propagation.js"], () => {
+		window.sfPropagation.load(field.$wrapper[0], frm.doc.name, null, {
+			editable: frm.doc.docstatus === 0,
+			onSaved: () => frm.reload_doc(),
+		});
+	});
+}
+
+// The plan at a glance: buying, raising, planting and cutting, drawn by the
+// same script the planning dashboard uses.
+function render_overview(frm) {
+	const field = frm.get_field("overview_html");
+	if (!field) return;
+	const el = field.$wrapper[0];
+	frappe.require("/assets/upande_crop_material_planning/js/sf_plan_overview.js", () => {
+		// A draft's deliveries are edited here; each change redraws the plan on
+		// the server, so the form is reloaded and the change shown above it.
+		const last = frm._sfo_last;
+		frm._sfo_last = null;
+		window.sfPlanOverview.load(el, frm.doc.name, null, {
+			editable: frm.doc.docstatus === 0,
+			last,
+			onChanged: (r) => { frm._sfo_last = r; frm.reload_doc(); },
+		});
+	});
 }
 
 function fmt(n) {
@@ -209,55 +237,109 @@ function render_sheet(frm) {
 		args: { plan: frm.doc.name },
 		callback: (r) => {
 			if (!r.message) return;
-			wrap.html(sheet_html(r.message));
+			const draw = () => {
+				wrap.html(sheet_html(r.message));
+				wrap.find("[data-sheet-col]").on("change", function () {
+					const hidden = sheet_hidden();
+					if (this.checked) delete hidden[this.dataset.sheetCol];
+					else hidden[this.dataset.sheetCol] = 1;
+					localStorage.setItem(SHEET_HIDDEN, JSON.stringify(hidden));
+					draw();
+				});
+			};
+			draw();
 		},
 	});
 }
 
+// The sheet's columns someone has switched off, kept in this browser.
+const SHEET_HIDDEN = "sf_plan_sheet_hidden_cols";
+function sheet_hidden() {
+	try {
+		return JSON.parse(localStorage.getItem(SHEET_HIDDEN) || "{}") || {};
+	} catch (e) {
+		return {};
+	}
+}
+
 function sheet_html(d) {
-	const head = ["BLOCK", "Planting wk", "Planting Date", "Pinching Date",
-		"NET AREA (m2)", "Uprooting Date", "NET AREA (Ha)", "NO OF BEDS", "NO.PLANTS"];
+	// Each row is one planting, read the way the material moves: which delivery
+	// and lift it came from, when that was ordered and arrived, how much was
+	// planted and how much stands, then what it cuts week by week. The season's
+	// columns can open part-way through a planting's life, so the row also says
+	// which flush the season opens on and what was cut before it.
+	const esc = (v) => frappe.utils.escape_html(String(v == null ? "" : v));
+	const src = (p, f) => (p.sources || []).map(f).join("<br>");
 	const cols = d.grid.length;
-	let h = `<div style="overflow-x:auto"><table class="table table-bordered table-sm"
+	const est = d.establishment_pct || 100;
+	const lead = [
+		["Delivery", (p) => src(p, (x) => `#${x.delivery} ${esc(x.supplier)}`)],
+		["Ordered", (p) => src(p, (x) => esc(x.order))],
+		["Arrived", (p) => src(p, (x) => esc(x.arrives))],
+		["Lift", (p) => src(p, (x) => x.lifts > 1 ? `${x.lift_no} of ${x.lifts} (${x.share_pct}%)` : "all")],
+		["TC lifted", (p) => src(p, (x) => fmt(x.units)), true],
+		["Planting week", (p) => esc(p.planting_wk || "")],
+	].concat(d.pinched ? [["Pinching week", (p) => esc(p.pinch_wk)]] : []).concat([
+		["Plants planted", (p) => fmt(p.plants_to_plant), true],
+		[`Standing (${est}%)`, (p) => fmt(p.plants), true],
+		["First cut", (p) => esc(p.first_cut || "")],
+		["Uprooting week", (p) => esc(p.uproot_wk)],
+		["Block", (p) => esc(p.block)],
+		["Area planted (m²)", (p) => fmt(p.net_area_sqm), true],
+	]);
+	const all = lead.slice();
+	const hidden = sheet_hidden();
+	const key = (c) => c[0].replace(/ \(.*\)$/, "");
+	lead.splice(0, lead.length, ...all.filter((c) => !hidden[key(c)]));
+	if (!lead.length) lead.push(["", () => ""]);
+	let picker = `<div style="display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;margin-bottom:6px;font-size:11px">`
+		+ `<b>${__("Columns")}</b>`;
+	all.forEach((c) => {
+		picker += `<label style="margin:0;font-weight:normal"><input type="checkbox" data-sheet-col="${esc(key(c))}"`
+			+ `${hidden[key(c)] ? "" : " checked"} style="vertical-align:middle"> ${esc(c[0])}</label>`;
+	});
+	picker += `</div>`;
+	let h = picker + `<div style="overflow-x:auto"><table class="table table-bordered table-sm"
 		style="font-size:11px;white-space:nowrap">`;
 
-	h += `<thead><tr><th colspan="${head.length}"></th>`;
+	h += `<thead><tr><th colspan="${lead.length}"></th>`;
 	d.grid.forEach((g) => (h += `<th class="text-center">${g.year}</th>`));
-	h += `<th></th><th></th></tr><tr>`;
-	head.forEach((c) => (h += `<th>${c}</th>`));
+	h += `<th colspan="5"></th></tr><tr>`;
+	lead.forEach((c) => (h += `<th${c[2] ? ' class="text-right"' : ""}>${c[0]}</th>`));
 	d.grid.forEach((g) => (h += `<th class="text-center">${g.week}</th>`));
-	h += `<th>TOTAL</th><th>STEMS/<br>HA</th><th>LIFETIME</th></tr></thead><tbody>`;
+	h += `<th>Season total</th><th>Cut after<br>season</th><th>Rejected<br>(${d.reject_pct || 0}%)</th>`
+		+ `<th>Stems/<br>ha</th><th>Lifetime</th></tr></thead><tbody>`;
 
-	// A planting with no block produces nothing and has to look different from one
-	// that produces nothing because its weeks are outside the season.
 	d.plantings.forEach((p) => {
 		const style = p.not_placed ? ' style="background:#fff5f5"' :
 			(p.is_new ? "" : ' style="background:#f7f7f7"');
-		h += `<tr${style}><td>${p.block}</td><td>${p.planting_week || ""}</td>
-			<td>${p.planting_date}</td><td>${p.pinch_date}</td>
-			<td class="text-right">${fmt(p.net_area_sqm)}</td><td>${p.uproot_date}</td>
-			<td class="text-right">${((p.net_area_sqm || 0) / 10000).toFixed(4)}</td>
-			<td class="text-right">${fmt(p.beds)}</td>
-			<td class="text-right">${fmt(p.plants)}</td>`;
-		p.weekly.forEach((v) => (h += `<td class="text-right">${v ? fmt(v) : ""}</td>`));
+		h += `<tr${style}>` + lead.map((c) =>
+			`<td${c[2] ? ' class="text-right"' : ""}>${c[1](p)}</td>`).join("");
+		p.weekly.forEach((v, i) => {
+			const fl = (p.flushes || [])[i];
+			h += `<td class="text-right"${fl ? ` title="Flush ${fl}"` : ""}>${v ? fmt(v) : ""}</td>`;
+		});
 		h += `<td class="text-right"><b>${fmt(p.season_total)}</b></td>
+			<td class="text-right text-muted">${p.after_season ? fmt(p.after_season) : ""}</td>
+			<td class="text-right text-muted">${p.rejected ? fmt(p.rejected) : ""}</td>
 			<td class="text-right">${fmt(Math.round(p.season_stems_per_ha))}</td>
 			<td class="text-right">${fmt(p.lifetime_total)}</td></tr>`;
 	});
 
 	const t = d.totals;
-	h += `<tr style="font-weight:bold"><td>TOTAL</td><td></td><td></td><td></td>
-		<td class="text-right">${fmt(t.net_area_sqm)}</td><td></td>
-		<td class="text-right">${((t.net_area_sqm || 0) / 10000).toFixed(4)}</td>
-		<td class="text-right">${fmt(t.beds)}</td>
-		<td class="text-right">${fmt(t.plants)}</td>
-		<td colspan="${cols}"></td>
+	const tot = { "Plants planted": d.plantings.reduce((a, p) => a + (p.plants_to_plant || 0), 0),
+		[`Standing (${est}%)`]: t.plants, "Area planted (m²)": t.net_area_sqm };
+	h += `<tr style="font-weight:bold">` + lead.map((c, i) =>
+		`<td${c[2] ? ' class="text-right"' : ""}>${c[0] in tot ? fmt(tot[c[0]]) : (i === 0 ? "TOTAL" : "")}</td>`).join("")
+		+ `<td colspan="${cols}"></td>
 		<td class="text-right">${fmt(t.season)}</td>
+		<td class="text-right">${fmt(t.after_season)}</td>
+		<td class="text-right">${fmt(t.rejected)}</td>
 		<td class="text-right">${fmt(Math.round(t.season_stems_per_ha))}</td>
 		<td class="text-right">${fmt(t.lifetime)}</td></tr>`;
 
 	const band = (label, values, opts = {}) => {
-		let row = `<tr${opts.style || ""}><td colspan="${head.length}">${label}</td>`;
+		let row = `<tr${opts.style || ""}><td colspan="${lead.length}">${label}</td>`;
 		for (let i = 0; i < cols; i++) {
 			const v = values[i];
 			const neg = opts.signed && v < 0;
@@ -265,7 +347,7 @@ function sheet_html(d) {
 				v === 0 && opts.blankZero ? "" : fmt(v)
 			}</td>`;
 		}
-		return row + `<td colspan="3"></td></tr>`;
+		return row + `<td colspan="5"></td></tr>`;
 	};
 
 	h += band(__("Weekly production"), d.weekly_production, { style: ' style="font-weight:bold"' });
@@ -273,8 +355,8 @@ function sheet_html(d) {
 	d.grades.forEach((g) => {
 		h += g.weekly.length
 			? band(`${g.grade} (${g.pct}%)`, g.weekly)
-			: `<tr><td colspan="${head.length}">${g.grade}</td>
-				<td colspan="${cols + 3}" class="text-muted">${
+			: `<tr><td colspan="${lead.length}">${g.grade}</td>
+				<td colspan="${cols + 5}" class="text-muted">${
 					__("No allocation % on the protocol, so this grade cannot be split out.")
 				}</td></tr>`;
 	});
@@ -283,6 +365,31 @@ function sheet_html(d) {
 	h += band(__("DIFFERENCE"), d.difference, { signed: true, style: ' style="font-weight:bold"' });
 	h += band(__("Area (ha standing)"), d.area.map((v) => Math.round(v * 10000) / 10000));
 	h += `</tbody></table></div>`;
+
+	const r = d.route || {};
+	if ((r.journey || []).length) {
+		h += `<div style="margin-top:12px"><b>${
+			__("How this crop reaches the ground")
+		}</b> <span class="text-muted">${
+			r.ways && r.ways.length ? r.ways.join(" / ") : r.title || ""
+		}</span>
+		<table class="table table-bordered table-sm" style="font-size:11px;max-width:760px">
+		<thead><tr><th>${__("Week")}</th><th>${__("Step")}</th>
+			<th>${__("Note")}</th></tr></thead><tbody>`;
+		r.journey.forEach((j) => {
+			h += `<tr><td class="text-right">${j.week}</td><td>${j.label}</td>
+				<td class="text-muted">${j.note || ""}</td></tr>`;
+		});
+		h += `</tbody></table>`;
+		if ((r.lifts || []).length) {
+			h += `<div class="text-muted" style="font-size:11px;margin-bottom:12px">${
+				__("Handed over in {0} lifts: ", [r.lifts.length])
+			}${r.lifts
+				.map((l) => `${l.share_pct}% @ +${l.weeks_after_arrival}w`)
+				.join(", ")}</div>`;
+		}
+		h += `</div>`;
+	}
 
 	const a = d.assumptions || {};
 	if (a.flush_schedule) {
@@ -298,7 +405,9 @@ function sheet_html(d) {
 			a.plants_per_sqm_net} / ${fmt(a.plants_per_bed)}</td>
 			<td class="text-muted">${fmt(a.plants_per_net_ha)} ${__("per hectare")}</td></tr>
 		<tr><td>${__("Pinch at week / total weeks in ground")}</td>
-			<td class="text-right">${a.pinch_at_week} / ${a.total_weeks_in_ground}</td>
+			<td class="text-right">${
+				a.pinched ? a.pinch_at_week : __("not pinched")} / ${
+				a.total_weeks_in_ground}</td>
 			<td class="text-muted">${(a.flushes_per_year || 0).toFixed(2)} ${
 			__("flushes per year")}</td></tr>
 		</table>
