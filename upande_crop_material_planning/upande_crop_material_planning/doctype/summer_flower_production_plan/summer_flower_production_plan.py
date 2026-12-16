@@ -641,7 +641,11 @@ class SummerFlowerProductionPlan(Document):
 			try:
 				from upande_crop_material_planning.summer_flowers import shared as _shared
 				_ps = _shared.module("propagation_solver")
-				sizing = _ps.peak_sizing(self)
+				# Line 1's order. A later line (demand beyond one line's life)
+				# is ordered on its own and shows on the Motherstock Plan.
+				_wins = _ps.line_windows(self)
+				with _ps.in_window(self, _wins[0] if len(_wins) > 1 else None):
+					sizing = _ps.peak_sizing(self)
 				if sizing:
 					cycles = cint(sizing["suggested"])
 					line_pick = sizing["options"][cycles]
