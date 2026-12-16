@@ -2130,7 +2130,7 @@ def _pool_journey(v, lead, estab, cycles, build, to_cut, stick_to_plant,
 		                "note": "no build-up"})
 	journey += [
 		{"week": lead + to_cut + stick_to_plant, "label": "Cuttings planted",
-		 "note": f"{stick_to_plant}w sticking to planting"},
+		 "note": f"{stick_to_plant}w sticking to planting (rooting + {cint(v.hardening_weeks)}w hardening)"},
 		{"week": lead + to_cut + stick_to_plant + cint(v.weeks_to_pinch),
 		 "label": "Pinch", "note": f"{cint(v.weeks_to_pinch)}w to pinch"},
 		{"week": lead + to_cut + stick_to_plant + plant_to_harvest,
@@ -2291,7 +2291,8 @@ def protocol_detail(version=None, variety=None, farm=None, plan=None):
 	cycles = cint(v.max_multiplication_cycles)
 	build = cycles * cint(v.cycle_time_weeks)
 	to_cut = cint(v.lead_time_weeks)          # arrival to the first cutting
-	stick_to_plant = cint(v.sticking_to_planting_weeks)
+	from upande_production.summer_flowers.sourcing import field_cutting_weeks
+	stick_to_plant = field_cutting_weeks(v)
 	plant_to_harvest = cint(v.first_harvest_offset_weeks)
 
 	# A crop with no pool does not take the tissue-culture road, and telling it
