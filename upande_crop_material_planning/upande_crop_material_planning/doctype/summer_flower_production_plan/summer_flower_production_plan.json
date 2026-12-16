@@ -79,6 +79,8 @@
   "plan_raisers",
   "plan_arrivals_section",
   "plan_arrivals",
+  "motherstock_section",
+  "motherstock_html",
   "figures_tab",
   "outcome_section",
   "total_demand_stems",
@@ -565,6 +567,17 @@
    "fieldtype": "Table",
    "label": "Arrivals",
    "options": "Summer Flower Plan Arrival"
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "motherstock_section",
+   "fieldtype": "Section Break",
+   "label": "Motherstock: from TC to cuttings"
+  },
+  {
+   "fieldname": "motherstock_html",
+   "fieldtype": "HTML",
+   "label": "Motherstock"
   },
   {
    "fieldname": "figures_tab",
@@ -1083,7 +1096,7 @@
    "table_fieldname": null
   }
  ],
- "modified": "2026-11-24 07:22:49.120792",
+ "modified": "2026-12-16 08:01:12.591204",
  "modified_by": "Administrator",
  "module": "Upande Crop Material Planning",
  "name": "Summer Flower Production Plan",
